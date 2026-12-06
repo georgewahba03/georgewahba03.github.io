@@ -365,3 +365,12 @@ ol.rank .r-meta{color:var(--ink-2);font-size:.9375rem;white-space:nowrap}
 .theme-law :is(.entries,.facts){border-top:3px double var(--ink)}
 .theme-law .statement{margin-inline:auto;text-align:center;padding-block:clamp(32px,5vw,56px);border-block:1px solid var(--ink)}
 .theme-law .btn-primary:hover{box-shadow:0 6px 16px -6px rgba(122,31,43,.45)}
+
+/* ---------- About page: matchday ---------- */
+.theme-about{
+  --paper:#FBFAF7;--tint:#F0EEE9;--ink:#141414;--ink-2:#55524D;--line:#DAD6CF;
+  --accent:#C8102E;--accent-hover:#9E0C24;--accent-night:#FF6B7F;--serif:var(--sans);
+}
+.theme-about :is(h1,h2,.r-title,.team h3,.book h3){font-weight:600;letter-spacing:-.04em}
+.theme-about ol.rank li::before{font-weight:700}
+.theme-about .page-head{--ink:#F3F1EC;--ink-2:#B9B4AC;background:var(--night);color:var(--ink);box-shadow:0 0 0 100vmax var(--night);clip-path:inset(0 -100vmax);margin-bottom:clamp(48px,6vw,88px)}
