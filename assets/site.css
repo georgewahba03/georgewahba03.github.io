@@ -7,11 +7,11 @@
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}
 
 :root{
-  --paper:#F3EFE6;
-  --tint:#E9E3D6;
+  --paper:#F4F4F2;
+  --tint:#EAEAE6;
   --ink:#17191B;
-  --ink-2:#4B4E52;
-  --line:#D5CDBD;
+  --ink-2:#4A4C50;
+  --line:#D4D4CE;
   --accent:#A0390F;
   --accent-hover:#7F2C0B;
   --night:#16181A;
@@ -357,10 +357,14 @@ ol.rank .r-meta{color:var(--ink-2);font-size:.9375rem;white-space:nowrap}
 
 /* ---------- Law page: law report ---------- */
 .theme-law{
-  --paper:#F6F3EC;--tint:#EDE7DA;--ink:#1B1A17;--ink-2:#4C4840;--line:#CFC6B4;
-  --accent:#7A1F2B;--accent-hover:#5C1620;--accent-night:#E3A3AB;
+  --paper:#EFE8D8;--tint:#E6DDC8;--ink:#231C15;--ink-2:#54493C;--line:#CDBFA3;
+  --accent:#7A1F2B;--accent-hover:#5C1620;--accent-night:#E9C27A;
   --night:#1E1416;--night-line:#3A2A2D;
 }
+/* Header styled like a bound law report: oxblood cloth, gold rules. */
+.theme-law .page-head{--ink:#F4ECDC;--ink-2:#E3D2B0;--accent:#E9C27A;--line:rgba(233,194,122,.35);background:#5E1620;color:var(--ink);box-shadow:0 0 0 100vmax #5E1620;clip-path:inset(0 -100vmax)}
+.theme-law .page-head .facts{border-top-color:#E9C27A}
+.theme-law .page-head h1{font-variation-settings:'opsz' 144,'SOFT' 0}
 .theme-law :is(.prose p,.interest p,.entry li,.entry p,.note){font-family:var(--serif);font-size:1.125rem;line-height:1.65;font-variation-settings:'opsz' 14}
 .theme-law .prose p{text-align:justify;hyphens:auto}
 .theme-law :is(.entries,.facts){border-top:3px double var(--ink)}
