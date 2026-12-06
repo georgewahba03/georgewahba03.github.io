@@ -375,3 +375,13 @@ ol.rank .r-meta{color:var(--ink-2);font-size:.9375rem;white-space:nowrap}
 .theme-about :is(h1,h2,.r-title,.team h3,.book h3,.statement){font-weight:600;letter-spacing:-.04em}
 .theme-about ol.rank li::before{font-weight:700}
 .theme-about .page-head{--ink:#F3F1EC;--ink-2:#B9B4AC;background:var(--night);color:var(--ink);box-shadow:0 0 0 100vmax var(--night);clip-path:inset(0 -100vmax);margin-bottom:clamp(48px,6vw,88px)}
+
+/* ---------- Travel globe (About) ---------- */
+.travel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,96px);align-items:center}
+.travel .lede{margin-top:18px}
+.travel-list{list-style:none;columns:2;column-gap:32px;margin-top:32px;border-top:1px solid var(--line)}
+.travel-list li{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--line)}
+.globe{width:100%;max-width:520px;aspect-ratio:1;justify-self:end;cursor:grab;touch-action:pan-y;border-radius:50%}
+.globe:active{cursor:grabbing}
+@media (max-width:860px){.travel{grid-template-columns:minmax(0,1fr)}.globe{justify-self:center;max-width:420px}}
+@media (max-width:560px){.travel-list{columns:1}}

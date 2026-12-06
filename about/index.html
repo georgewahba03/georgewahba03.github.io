@@ -101,7 +101,17 @@
   </section>
 
   <section class="section wrap" aria-labelledby="travel-h">
-    <div class="section-head"><h2 id="travel-h">Travel</h2><p class="lede">Egypt, Italy and Spain so far.</p></div>
+    <div class="travel">
+      <div>
+        <h2 id="travel-h">Travel</h2>
+        <p class="lede">Countries I&rsquo;ve been to so far. Drag the globe to turn it.</p>
+        <ul class="travel-list">
+          <li>Bahamas</li><li>Canada</li><li>Cuba</li><li>Dominican Republic (including Punta Cana)</li><li>Egypt</li><li>England</li>
+          <li>Italy</li><li>Sint Maarten</li><li>Spain</li><li>Turkey</li><li>United States</li>
+        </ul>
+      </div>
+      <canvas id="globe" class="globe" tabindex="0" role="img" aria-label="Globe highlighting the countries George has visited: the Bahamas, Canada, Cuba, the Dominican Republic, Egypt, England, Italy, Sint Maarten, Spain, Turkey and the United States. Use the arrow keys to turn it."></canvas>
+    </div>
   </section>
 
   <section class="section wrap" aria-labelledby="games-h">
@@ -138,5 +148,7 @@
   </div>
 </footer>
 <script src="/assets/site.js" defer></script>
+<script src="/assets/d3-geo.min.js" defer></script>
+<script src="/assets/globe.js" defer></script>
 </body>
 </html>
