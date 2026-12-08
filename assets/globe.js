@@ -2,7 +2,7 @@
 (async () => {
   const canvas = document.getElementById('globe');
   if (!canvas) return;
-  const VISITED = new Set(['Canada', 'Egypt', 'United States of America', 'Italy', 'Spain', 'United Kingdom',
+  const VISITED = new Set(['Canada', 'Egypt', 'United States of America', 'Italy', 'Mexico', 'Spain', 'United Kingdom',
     'Dominican Rep.', 'Cuba', 'Turkey', 'Bahamas']);
   const DOTS = [[-63.05, 18.04]]; // Sint Maarten: too small for the map data, shown as a dot
   const css = getComputedStyle(document.body);
