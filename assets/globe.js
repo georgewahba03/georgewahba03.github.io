@@ -5,6 +5,10 @@
   const VISITED = new Set(['Canada', 'Egypt', 'United States of America', 'Italy', 'Mexico', 'Spain', 'United Kingdom',
     'Dominican Rep.', 'Cuba', 'Turkey', 'Bahamas']);
   const DOTS = [[-63.05, 18.04]]; // Sint Maarten: too small for the map data, shown as a dot
+  const NAMES = { 'United States of America': 'United States', 'Dominican Rep.': 'Dominican Republic', 'Dem. Rep. Congo': 'DR Congo',
+    'Central African Rep.': 'Central African Republic', 'Bosnia and Herz.': 'Bosnia and Herzegovina', 'S. Sudan': 'South Sudan',
+    'Eq. Guinea': 'Equatorial Guinea', 'W. Sahara': 'Western Sahara', 'Solomon Is.': 'Solomon Islands', 'Falkland Is.': 'Falkland Islands',
+    'Fr. S. Antarctic Lands': 'French Southern Lands', 'N. Cyprus': 'Northern Cyprus' };
   const css = getComputedStyle(document.body);
   const c = n => css.getPropertyValue(n).trim();
   const colors = { sea: c('--tint'), land: c('--line'), visited: c('--accent'), edge: c('--paper'), ink: c('--ink-2') };
@@ -15,6 +19,11 @@
   const path = d3.geoPath(projection, ctx);
   const graticule = d3.geoGraticule10();
   let rotate = [30, -25]; // starts over the Atlantic: the Americas, Europe and Egypt in view
+  let hover = null; // feature or 'dot' under the pointer
+  const tip = document.createElement('p');
+  tip.className = 'globe-tip';
+  tip.hidden = true;
+  canvas.after(tip);
 
   function size() {
     const w = canvas.clientWidth, dpr = devicePixelRatio || 1;
@@ -34,6 +43,9 @@
       ctx.fillStyle = VISITED.has(f.properties.n) ? colors.visited : colors.land; ctx.fill();
       ctx.strokeStyle = colors.edge; ctx.lineWidth = 0.6; ctx.stroke();
     }
+    if (hover && hover !== 'dot') {
+      ctx.beginPath(); path(hover); ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.5; ctx.stroke();
+    }
     for (const p of DOTS) {
       if (d3.geoDistance(p, projection.invert([w / 2, w / 2])) > Math.PI / 2) continue;
       const [x, y] = projection(p);
@@ -42,16 +54,45 @@
     }
   }
 
-  // Drag (mouse or touch) and arrow keys turn the globe.
-  let start = null;
-  canvas.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY, ...rotate]; canvas.setPointerCapture(e.pointerId); });
+  // What is under the pointer: the Sint Maarten dot, a country, or nothing (sea or off the globe).
+  function pick(e) {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, w = canvas.clientWidth;
+    if (Math.hypot(x - w / 2, y - w / 2) > w / 2 - 2) return null;
+    for (const p of DOTS) {
+      const [dx, dy] = projection(p);
+      if (d3.geoDistance(p, projection.invert([w / 2, w / 2])) < Math.PI / 2 && Math.hypot(x - dx, y - dy) < 9) return 'dot';
+    }
+    const ll = projection.invert([x, y]);
+    return world.features.find(f => d3.geoContains(f, ll)) || null;
+  }
+  function showTip(e) {
+    const hit = pick(e);
+    if (hit !== hover) { hover = hit; draw(); }
+    if (!hit) { tip.hidden = true; return; }
+    const name = hit === 'dot' ? 'Sint Maarten' : NAMES[hit.properties.n] || hit.properties.n;
+    const been = hit === 'dot' || VISITED.has(hit.properties.n);
+    tip.textContent = been ? `${name} \u00b7 visited` : name;
+    tip.classList.toggle('been', been);
+    const pr = tip.parentElement.getBoundingClientRect();
+    tip.style.left = `${e.clientX - pr.left}px`;
+    tip.style.top = `${e.clientY - pr.top}px`;
+    tip.hidden = false;
+  }
+  function hideTip() { tip.hidden = true; if (hover) { hover = null; draw(); } }
+
+  // Drag (mouse or touch) and arrow keys turn the globe. Hovering, or tapping without dragging, names a country.
+  let start = null, moved = false;
+  canvas.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY, ...rotate]; moved = false; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
-    if (!start) return;
+    if (!start) { if (e.pointerType === 'mouse') showTip(e); return; }
+    if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 4) { moved = true; hideTip(); }
+    if (!moved) return;
     const k = 180 / canvas.clientWidth;
     rotate = [start[2] + (e.clientX - start[0]) * k, Math.max(-80, Math.min(80, start[3] - (e.clientY - start[1]) * k))];
     draw();
   });
-  canvas.addEventListener('pointerup', () => { start = null; });
+  canvas.addEventListener('pointerup', e => { start = null; if (!moved || e.pointerType === 'mouse') showTip(e); });
+  canvas.addEventListener('pointerleave', e => { if (!start && e.pointerType === 'mouse') hideTip(); });
   canvas.addEventListener('pointercancel', () => { start = null; });
   canvas.addEventListener('keydown', e => {
     const d = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
