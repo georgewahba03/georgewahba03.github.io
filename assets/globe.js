@@ -19,6 +19,8 @@
   const path = d3.geoPath(projection, ctx);
   const graticule = d3.geoGraticule10();
   let rotate = [30, -25]; // starts over the Atlantic: the Americas, Europe and Egypt in view
+  // One line per country, shown when a visitor clicks it, e.g. 'Egypt': 'Cairo and Alexandria, 2019'.
+  const NOTES = {};
   let hover = null; // feature or 'dot' under the pointer
   const tip = document.createElement('p');
   tip.className = 'globe-tip';
@@ -71,12 +73,27 @@
     if (!hit) { tip.hidden = true; return; }
     const name = hit === 'dot' ? 'Sint Maarten' : NAMES[hit.properties.n] || hit.properties.n;
     const been = hit === 'dot' || VISITED.has(hit.properties.n);
-    tip.textContent = been ? `${name} \u00b7 visited` : name;
+    tip.textContent = been ? `${name} \u00b7 visited${NOTES[name] ? ` \u00b7 ${NOTES[name]}` : ''}` : name;
     tip.classList.toggle('been', been);
     const pr = tip.parentElement.getBoundingClientRect();
     tip.style.left = `${e.clientX - pr.left}px`;
     tip.style.top = `${e.clientY - pr.top}px`;
     tip.hidden = false;
+  }
+  // Clicking a visited country turns the globe to centre it and pins its label there.
+  function spinTo(hit) {
+    const [lon, lat] = hit === 'dot' ? DOTS[0] : d3.geoCentroid(hit);
+    const from = rotate.slice(), dLon = ((-lon - from[0] + 540) % 360) - 180, toLat = Math.max(-80, Math.min(80, -lat));
+    const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700, t0 = performance.now();
+    const tick = now => {
+      const k = dur ? Math.min((now - t0) / dur, 1) : 1, e = 1 - Math.pow(1 - k, 3);
+      rotate = [from[0] + dLon * e, from[1] + (toLat - from[1]) * e];
+      draw();
+      if (k < 1) return requestAnimationFrame(tick);
+      const w = canvas.clientWidth;
+      showTip({ clientX: canvas.getBoundingClientRect().left + w / 2, clientY: canvas.getBoundingClientRect().top + w / 2 });
+    };
+    requestAnimationFrame(tick);
   }
   function hideTip() { tip.hidden = true; if (hover) { hover = null; draw(); } }
 
@@ -91,7 +108,13 @@
     rotate = [start[2] + (e.clientX - start[0]) * k, Math.max(-80, Math.min(80, start[3] - (e.clientY - start[1]) * k))];
     draw();
   });
-  canvas.addEventListener('pointerup', e => { start = null; if (!moved || e.pointerType === 'mouse') showTip(e); });
+  canvas.addEventListener('pointerup', e => {
+    start = null;
+    if (moved && e.pointerType !== 'mouse') return;
+    const hit = pick(e);
+    if (!moved && hit && (hit === 'dot' || VISITED.has(hit.properties.n))) spinTo(hit);
+    else showTip(e);
+  });
   canvas.addEventListener('pointerleave', e => { if (!start && e.pointerType === 'mouse') hideTip(); });
   canvas.addEventListener('pointercancel', () => { start = null; });
   canvas.addEventListener('keydown', e => {

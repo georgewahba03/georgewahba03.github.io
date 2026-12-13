@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4acfa843">
+<link rel="stylesheet" href="/assets/site.css?v=61bca7da">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="theme-eng">
@@ -72,6 +72,31 @@
         <button class="btn btn-ghost" type="button" id="dpNext">Next instruction</button>
         <p class="dp-readout">Cycle <strong id="dpCycle">0</strong> / 5 &middot; <strong id="dpInstr">add $t0, $s1, $s2</strong></p>
       </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="uart" aria-labelledby="uart-h">
+    <div class="section-head"><h2 id="uart-h">UART frame decoder</h2><p class="lede">Type a character to see how it travels down a serial line, one bit at a time. Click any bit to flip it, the way a noisy wire would, and see whether the receiver&rsquo;s checks catch it.</p></div>
+    <div class="demo uart" id="uartDemo">
+      <div class="uart-in">
+        <label for="uartChar">Character</label>
+        <input id="uartChar" class="uart-char" maxlength="1" value="G" autocomplete="off" spellcheck="false">
+        <button class="btn btn-ghost" type="button" id="uartNoise">Flip a random data bit</button>
+        <button class="btn btn-ghost" type="button" id="uartReset">Reset</button>
+      </div>
+      <div class="dp-scroll">
+        <div class="uart-wave">
+          <svg class="uart-svg" viewBox="0 0 660 110" preserveAspectRatio="none" aria-hidden="true"><g id="uartFlips"></g><polyline id="uartLine" points=""/></svg>
+          <div class="uart-bits" id="uartBits" role="group" aria-label="Bits on the wire, in the order they are sent"></div>
+        </div>
+      </div>
+      <dl class="uart-rx">
+        <div><dt>Sent</dt><dd id="uartSent"></dd></div>
+        <div><dt>Received</dt><dd id="uartGot"></dd></div>
+        <div><dt>Parity (even)</dt><dd id="uartParity"></dd></div>
+        <div><dt>Stop bit</dt><dd id="uartStop"></dd></div>
+      </dl>
+      <p class="uart-msg" id="uartMsg" aria-live="polite"></p>
     </div>
   </section>
 
@@ -169,11 +194,15 @@ Servo sweep 360° | Distance + angle → (x,y,z)</pre></details>
   </section>
   <div class="site-footer">
     <div class="wrap">
-      <span>Built by George Wahba</span>
+      <span>Built by George Wahba<button class="keys-hint" type="button" popovertarget="keys">Keyboard shortcuts <kbd>?</kbd></button></span>
       <nav aria-label="Footer"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/automotive">Automotive</a><a href="/hardware">Hardware</a><a href="/legal">Law</a><a href="/about">About</a></nav>
     </div>
   </div>
 </footer>
-<script src="/assets/site.js?v=59172834" defer></script>
+<div id="keys" class="keys" popover>
+  <h2>Keyboard shortcuts</h2>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+</div>
+<script src="/assets/site.js?v=1ca8e16f" defer></script>
 </body>
 </html>

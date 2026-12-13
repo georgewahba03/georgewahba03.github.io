@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4acfa843">
+<link rel="stylesheet" href="/assets/site.css?v=61bca7da">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -51,11 +51,15 @@
   </section>
   <div class="site-footer">
     <div class="wrap">
-      <span>Built by George Wahba</span>
+      <span>Built by George Wahba<button class="keys-hint" type="button" popovertarget="keys">Keyboard shortcuts <kbd>?</kbd></button></span>
       <nav aria-label="Footer"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/automotive">Automotive</a><a href="/hardware">Hardware</a><a href="/legal">Law</a><a href="/about">About</a></nav>
     </div>
   </div>
 </footer>
-<script src="/assets/site.js?v=59172834" defer></script>
+<div id="keys" class="keys" popover>
+  <h2>Keyboard shortcuts</h2>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+</div>
+<script src="/assets/site.js?v=1ca8e16f" defer></script>
 </body>
 </html>

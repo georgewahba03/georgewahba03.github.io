@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4acfa843">
+<link rel="stylesheet" href="/assets/site.css?v=61bca7da">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="theme-eng">
@@ -61,6 +61,35 @@
     </div>
   </section>
 
+  <section class="section wrap" id="torque" aria-labelledby="torque-h">
+    <div class="section-head"><h2 id="torque-h">One-pedal driving, two layouts</h2><p class="lede">Press the accelerator to drive and lift off to slow down and charge the battery, the way one-pedal driving works. Switch to AWD to see the front motor join in. This is a simplified model for illustration, not the team&rsquo;s calibration.</p></div>
+    <div class="demo ev" id="ev">
+      <svg class="ev-car" viewBox="0 0 200 360" aria-hidden="true">
+        <rect class="ev-body" x="40" y="20" width="120" height="320" rx="46"/>
+        <rect class="ev-glass" x="56" y="110" width="88" height="120" rx="18"/>
+        <rect class="ev-motor" data-axle="front" x="80" y="58" width="40" height="28" rx="6"/>
+        <rect class="ev-motor" data-axle="rear" x="80" y="274" width="40" height="28" rx="6"/>
+        <rect class="ev-wheel" data-axle="front" x="22" y="48" width="22" height="50" rx="6"/><rect class="ev-wheel" data-axle="front" x="156" y="48" width="22" height="50" rx="6"/>
+        <rect class="ev-wheel" data-axle="rear" x="22" y="262" width="22" height="50" rx="6"/><rect class="ev-wheel" data-axle="rear" x="156" y="262" width="22" height="50" rx="6"/>
+        <text class="ev-tag" x="100" y="77">F</text><text class="ev-tag" x="100" y="293">R</text>
+      </svg>
+      <div class="ev-panel">
+        <div class="seg" role="group" aria-label="Drive layout"><button type="button" aria-pressed="true" data-mode="rwd">RWD</button><button type="button" aria-pressed="false" data-mode="awd">AWD</button></div>
+        <div class="ev-pedal">
+          <label for="evPedal">Accelerator pedal</label>
+          <input type="range" id="evPedal" min="0" max="100" value="65" aria-describedby="evState">
+          <div class="ev-scale" aria-hidden="true"><span>Lifted off</span><span>Coast</span><span>Floored</span></div>
+        </div>
+        <div class="ev-meters">
+          <div class="ev-meter" data-axle="front"><span class="ev-name">Front motor</span><div class="ev-track"><i></i></div><output class="ev-val">Off</output></div>
+          <div class="ev-meter" data-axle="rear"><span class="ev-name">Rear motor</span><div class="ev-track"><i></i></div><output class="ev-val">0%</output></div>
+          <div class="ev-axis" aria-hidden="true"><span>Regenerating</span><span>Driving</span></div>
+        </div>
+        <p class="ev-state" id="evState" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="section wrap" aria-labelledby="proj-h">
     <div class="section-head"><h2 id="proj-h">Key projects</h2></div>
     <div class="projects">
@@ -92,11 +121,15 @@
   </section>
   <div class="site-footer">
     <div class="wrap">
-      <span>Built by George Wahba</span>
+      <span>Built by George Wahba<button class="keys-hint" type="button" popovertarget="keys">Keyboard shortcuts <kbd>?</kbd></button></span>
       <nav aria-label="Footer"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/automotive">Automotive</a><a href="/hardware">Hardware</a><a href="/legal">Law</a><a href="/about">About</a></nav>
     </div>
   </div>
 </footer>
-<script src="/assets/site.js?v=59172834" defer></script>
+<div id="keys" class="keys" popover>
+  <h2>Keyboard shortcuts</h2>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+</div>
+<script src="/assets/site.js?v=1ca8e16f" defer></script>
 </body>
 </html>

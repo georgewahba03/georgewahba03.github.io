@@ -126,3 +126,147 @@ if (document.body.classList.contains('theme-eng') && matchMedia('(hover: hover)'
   }, { rootMargin: '-30% 0px -60% 0px' }); // the band 30-40% down the screen decides
   byId.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 })();
+
+// Segmented buttons: one pressed at a time; returns the pressed button's data value to a callback.
+const segment = (group, key, onChange) => {
+  const btns = [...group.querySelectorAll('button')];
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    onChange(b.dataset[key]);
+  }));
+};
+
+// One-pedal driving demo (Automotive). Simplified: values are each motor's share of its own maximum.
+(() => {
+  const ev = document.getElementById('ev');
+  if (!ev) return;
+  const COAST = 25; // pedal % where the car neither drives nor regenerates
+  const pedal = document.getElementById('evPedal');
+  const state = document.getElementById('evState');
+  const meter = axle => ev.querySelector(`.ev-meter[data-axle="${axle}"]`);
+  let mode = 'rwd';
+  const pct = v => `${Math.round(Math.abs(v) * 100)}%`;
+  function split(p) {
+    if (p > COAST) {
+      const d = (p - COAST) / (100 - COAST);
+      if (mode === 'rwd') return { front: 0, rear: d };
+      // AWD: the rear motor works alone at light load, the front motor blends in above 40% demand.
+      return { front: Math.max(d - 0.4, 0) / 0.6, rear: Math.min(d, 0.4) / 0.4 * 0.7 + Math.max(d - 0.4, 0) / 0.6 * 0.3 };
+    }
+    const r = (COAST - p) / COAST;
+    return mode === 'rwd' ? { front: 0, rear: -r } : { front: -0.8 * r, rear: -0.8 * r };
+  }
+  function render() {
+    const p = +pedal.value;
+    const s = split(p);
+    for (const axle of ['front', 'rear']) {
+      const v = s[axle], m = meter(axle), bar = m.querySelector('i');
+      const off = axle === 'front' && mode === 'rwd';
+      bar.style.left = v < 0 ? `${50 + v * 50}%` : '50%';
+      bar.style.width = `${Math.abs(v) * 50}%`;
+      bar.classList.toggle('regen', v < 0);
+      m.querySelector('output').textContent = off ? 'None' : Math.abs(v) < 0.005 ? '0%' : `${v < 0 ? 'Regen ' : ''}${pct(v)}`;
+      ev.querySelectorAll(`.ev-wheel[data-axle="${axle}"]`).forEach(w => {
+        w.style.fill = Math.abs(v) < 0.02 ? '' : v > 0 ? `color-mix(in srgb, var(--accent) ${30 + v * 70}%, var(--line))` : `color-mix(in srgb, var(--regen) ${30 - v * 70}%, var(--line))`;
+      });
+      const motor = ev.querySelector(`.ev-motor[data-axle="${axle}"]`);
+      motor.classList.toggle('off', off);
+      motor.style.stroke = Math.abs(v) < 0.02 ? '' : v > 0 ? 'var(--accent)' : 'var(--regen)';
+    }
+    pedal.setAttribute('aria-valuetext', `${p}% pedal`);
+    if (Math.abs(p - COAST) <= 2) state.innerHTML = '<strong>Coasting.</strong> Neither motor is pushing or braking.';
+    else if (p > COAST) state.innerHTML = mode === 'awd' && s.front > 0
+      ? `<strong>Driving with both motors.</strong> Above about 40% demand the front motor blends in (${pct(s.front)}) and the rear eases off.`
+      : `<strong>Driving.</strong> The rear motor is at ${pct(s.rear)}${mode === 'awd' ? '. At light load it works alone because that wastes less energy.' : '.'}`;
+    else state.innerHTML = `<strong>Regenerating.</strong> Lifting off slows the car and sends energy back to the battery, with no brake pedal${mode === 'awd' ? '. With two motors, more of it can be recovered.' : '.'}`;
+  }
+  pedal.addEventListener('input', render);
+  segment(ev.querySelector('.seg'), 'mode', m => { mode = m; render(); });
+  render();
+})();
+
+// UART frame decoder (Hardware): 8 data bits, even parity, 1 stop bit, sent least significant bit first.
+(() => {
+  const root = document.getElementById('uartDemo');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const input = $('uartChar'), bitsBox = $('uartBits');
+  const NAMES = ['Start', 'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'Parity', 'Stop'];
+  let sent = [], wire = [];
+  const frame = code => {
+    const data = [...Array(8)].map((_, i) => (code >> i) & 1);
+    return [0, ...data, data.reduce((a, b) => a ^ b, 0), 1];
+  };
+  const show = code => code >= 32 && code < 127 ? `'${String.fromCharCode(code)}' 0x${code.toString(16).toUpperCase().padStart(2, '0')}` : `0x${code.toString(16).toUpperCase().padStart(2, '0')}`;
+  const buttons = NAMES.map((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<small>${n}</small><b></b>`;
+    if (i === 0 || i > 8) b.classList.add('frame');
+    b.addEventListener('click', () => { wire[i] ^= 1; render(); });
+    bitsBox.append(b);
+    return b;
+  });
+  function render() {
+    // Waveform: idle high, then one cell per bit, then idle high again (viewBox 660 wide: 30 idle, 11 x 54, 36 idle).
+    const y = v => (v ? 22 : 88);
+    const pts = [[0, 22], [30, 22]];
+    wire.forEach((v, i) => { const x = 30 + i * 54; pts.push([x, y(v)], [x + 54, y(v)]); });
+    pts.push([624, 22], [660, 22]);
+    $('uartLine').setAttribute('points', pts.map(p => p.join(',')).join(' '));
+    $('uartFlips').innerHTML = wire.map((v, i) => v !== sent[i] ? `<rect class="uart-flip" x="${30 + i * 54}" y="0" width="54" height="110"/>` : '').join('');
+    buttons.forEach((b, i) => {
+      b.querySelector('b').textContent = wire[i];
+      b.classList.toggle('flipped', wire[i] !== sent[i]);
+      b.setAttribute('aria-label', `${NAMES[i]} bit, ${wire[i]}${wire[i] !== sent[i] ? ', flipped' : ''}. Click to flip.`);
+    });
+    const data = wire.slice(1, 9), got = data.reduce((a, v, i) => a | (v << i), 0);
+    const sentCode = sent.slice(1, 9).reduce((a, v, i) => a | (v << i), 0);
+    const parityOk = (data.reduce((a, b) => a ^ b, 0)) === wire[9];
+    const stopOk = wire[10] === 1, startOk = wire[0] === 0;
+    const flips = wire.filter((v, i) => v !== sent[i]).length;
+    const dataFlips = data.filter((v, i) => v !== sent[i + 1]).length;
+    $('uartSent').textContent = show(sentCode);
+    $('uartGot').textContent = startOk ? show(got) : 'Nothing';
+    $('uartParity').innerHTML = !startOk ? '&ndash;' : parityOk ? '<span class="ok">OK</span>' : '<span class="bad">Error</span>';
+    $('uartStop').innerHTML = !startOk ? '&ndash;' : stopOk ? '<span class="ok">OK</span>' : '<span class="bad">Framing error</span>';
+    let msg;
+    if (!flips) msg = 'Clean frame. The parity and stop bits both check out.';
+    else if (!startOk) msg = 'With the start bit stuck high, the line looks idle, so the receiver never sees the frame begin.';
+    else if (!stopOk) msg = 'Framing error: the stop bit arrived low, so the receiver knows the frame is broken.';
+    else if (!parityOk) msg = 'Parity error: the count of 1s came out odd, so the receiver flags the byte as corrupt.';
+    else if (dataFlips) msg = `Two flipped bits cancel out: the receiver got ${show(got)} and parity still passed. One parity bit can only catch an odd number of errors, which is why a testbench has to aim for these corner cases.`;
+    else msg = 'The bits that changed cancel out, so the frame still checks out.';
+    $('uartMsg').textContent = msg;
+  }
+  function load() {
+    const code = (input.value || ' ').charCodeAt(0);
+    if (code > 255) { $('uartMsg').textContent = 'Pick a character from a standard keyboard.'; return; }
+    sent = frame(code);
+    wire = [...sent];
+    render();
+  }
+  input.addEventListener('input', load);
+  input.addEventListener('focus', () => input.select());
+  $('uartReset').addEventListener('click', () => { wire = [...sent]; render(); });
+  $('uartNoise').addEventListener('click', () => { const i = 1 + Math.floor(Math.random() * 8); wire[i] ^= 1; render(); });
+  load();
+})();
+
+// Timeline filter (Home).
+(() => {
+  const group = document.querySelector('.j-filter'), journey = document.querySelector('.journey');
+  if (group && journey) segment(group, 'f', f => { journey.dataset.filter = f; });
+})();
+
+// Keyboard shortcuts: H, E, L, A to move between pages, ? for the list.
+(() => {
+  const keys = document.getElementById('keys');
+  const go = { h: '/', e: '/engineering', l: '/legal', a: '/about' };
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '?' && keys?.togglePopover) { e.preventDefault(); keys.togglePopover(); return; }
+    const to = go[e.key.toLowerCase()];
+    if (to && location.pathname.replace(/\/$/, '') !== to.replace(/\/$/, '')) location.href = to;
+  });
+})();

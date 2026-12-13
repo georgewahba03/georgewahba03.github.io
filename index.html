@@ -22,10 +22,10 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4acfa843">
+<link rel="stylesheet" href="/assets/site.css?v=61bca7da">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -79,6 +79,7 @@
 
   <section class="section wrap" aria-labelledby="journey-h">
     <div class="section-head"><h2 id="journey-h">From one track to the other</h2></div>
+    <div class="seg j-filter" role="group" aria-label="Show in the timeline"><button type="button" aria-pressed="true" data-f="all">Both</button><button type="button" aria-pressed="false" data-f="Engineering">Engineering</button><button type="button" aria-pressed="false" data-f="Law">Law</button></div>
     <div class="journey" role="table" aria-label="Engineering and law work by year">
       <div class="j-row j-head" role="row"><span role="columnheader">Year</span><span role="columnheader">Engineering</span><span role="columnheader">Law</span></div>
       <div class="j-row" role="row"><span role="rowheader" class="j-year">2022</span><span role="cell" class="j-cell" data-lane="Engineering"><span class="j-item"><span class="j-when">2021&ndash;22</span><a href="/about">Won a first-year research award to study EV motor control software with a professor</a></span><span class="j-item"><span class="j-when">Summer</span><a href="/automotive">Worked as Research Assistant I for Dr. Babak Nahid-Mobarakeh on the Stellantis project</a></span><span class="j-item"><span class="j-when">Oct</span><a href="/automotive">Joined EcoCAR, later becoming the propulsion controls subject matter expert for a Cadillac Lyriq</a></span></span><span role="cell" class="j-cell" data-lane="Law"></span></div>
@@ -97,11 +98,15 @@
   </section>
   <div class="site-footer">
     <div class="wrap">
-      <span>Built by George Wahba</span>
+      <span>Built by George Wahba<button class="keys-hint" type="button" popovertarget="keys">Keyboard shortcuts <kbd>?</kbd></button></span>
       <nav aria-label="Footer"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/automotive">Automotive</a><a href="/hardware">Hardware</a><a href="/legal">Law</a><a href="/about">About</a></nav>
     </div>
   </div>
 </footer>
-<script src="/assets/site.js?v=59172834" defer></script>
+<div id="keys" class="keys" popover>
+  <h2>Keyboard shortcuts</h2>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+</div>
+<script src="/assets/site.js?v=1ca8e16f" defer></script>
 </body>
 </html>
