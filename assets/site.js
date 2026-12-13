@@ -71,10 +71,26 @@
     stop();
     cur = b;
     b.setAttribute('aria-pressed', 'true');
+    audio.muted = false;
     audio.src = b.dataset.src;
-    // Rejected until the visitor has clicked or tapped once; the play icon invites that click.
-    audio.play().catch(() => { if (cur === b) stop(); });
+    // Browsers refuse sound until the visitor clicks, taps or types somewhere on the page; say so on the cover.
+    audio.play().then(() => b.classList.remove('needs-click'))
+      .catch(() => { if (cur === b) { stop(); b.classList.add('needs-click'); } });
   };
+  // The first click, tap or key press anywhere on the page unlocks the shared player with a silent clip,
+  // so hovering works afterwards without clicking a cover first.
+  const SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  const unlock = e => {
+    document.removeEventListener('pointerdown', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+    if (cur || e.target.closest?.('.cover')) return; // a cover click plays for real
+    audio.muted = true;
+    audio.src = SILENT;
+    audio.play().then(() => { if (!cur) audio.pause(); }).catch(() => {});
+    covers.forEach(c => c.classList.remove('needs-click'));
+  };
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
   audio.addEventListener('ended', stop);
   covers.forEach(b => {
     b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && cur !== b) play(b); });

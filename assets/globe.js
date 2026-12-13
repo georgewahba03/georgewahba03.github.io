@@ -3,7 +3,7 @@
   const canvas = document.getElementById('globe');
   if (!canvas) return;
   const VISITED = new Set(['Canada', 'Egypt', 'United States of America', 'Italy', 'Mexico', 'Spain', 'United Kingdom',
-    'Dominican Rep.', 'Cuba', 'Turkey', 'Bahamas']);
+    'Dominican Rep.', 'Cuba', 'Turkey', 'Bahamas', 'United Arab Emirates']);
   const DOTS = [[-63.05, 18.04]]; // Sint Maarten: too small for the map data, shown as a dot
   const NAMES = { 'United States of America': 'United States', 'Dominican Rep.': 'Dominican Republic', 'Dem. Rep. Congo': 'DR Congo',
     'Central African Rep.': 'Central African Republic', 'Bosnia and Herz.': 'Bosnia and Herzegovina', 'S. Sudan': 'South Sudan',
