@@ -270,3 +270,23 @@ const segment = (group, key, onChange) => {
     if (to && location.pathname.replace(/\/$/, '') !== to.replace(/\/$/, '')) location.href = to;
   });
 })();
+
+// Copy email: for visitors whose mail button opens nothing (webmail users). Shown only where the clipboard API exists.
+(() => {
+  const btn = document.querySelector('.copy-email'), mail = document.querySelector('.contact a[href^="mailto:"]');
+  const status = document.querySelector('.copy-status');
+  if (!btn || !mail || !navigator.clipboard) return;
+  const address = mail.href.replace('mailto:', '');
+  btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      btn.textContent = 'Copied';
+      status.textContent = `Copied ${address} to your clipboard.`;
+    } catch {
+      status.textContent = `Couldn't copy automatically. The address is ${address}.`;
+    }
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = 'Copy email'; status.textContent = ''; }, 2500);
+  });
+})();

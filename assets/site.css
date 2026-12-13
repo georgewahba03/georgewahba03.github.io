@@ -632,3 +632,66 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){.nf-wave polyline{stroke-dashoffset:0}}
 .j-year{transition:color .25s}
 .j-row:not(.j-head):hover .j-year{color:var(--accent)}
+
+/* ---------- Next-page link above the footer ---------- */
+.next-page{padding-block:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
+.next-page a{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;row-gap:6px;color:var(--ink);text-decoration:none;width:fit-content}
+.next-page span{flex-basis:100%;font-size:.9375rem;color:var(--ink-2)}
+.next-page strong{font-family:var(--serif);font-weight:400;font-size:var(--step-4);line-height:1.05;letter-spacing:-.03em;transition:color .25s}
+.theme-eng .next-page strong,.theme-about .next-page strong{font-weight:600;letter-spacing:-.04em}
+.next-page .arr{width:clamp(28px,3.2vw,44px);height:auto;color:var(--accent);transition:transform .35s var(--ease)}
+.next-page a:hover strong{color:var(--accent)}
+.next-page a:hover .arr{transform:translateX(8px)}
+.next-page a:focus-visible{outline-offset:8px}
+
+/* ---------- Copy email ---------- */
+.print-only{display:none}
+.copy-status{min-height:1.5em;margin-top:12px;font-size:.9375rem;color:var(--on-night-2)}
+.portrait picture{display:contents}
+
+/* ---------- Dark mode (Home, Law, About; Engineering is already dark) ---------- */
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;
+    --paper:#121416;--tint:#1B1E21;--ink:#ECE9E2;--ink-2:#A9A59D;--line:#2E3236;
+    --accent:#F08A5D;--accent-hover:#FFA47D;--night:#0A0B0C;--night-2:#141618;--night-line:#26292C}
+  .theme-law{--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;
+    --accent:#E9C27A;--accent-hover:#F5D79E;--night:#0F0A0B;--night-line:#2E2124}
+  .theme-about{--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;
+    --accent:#FF6B7F;--accent-hover:#FF8C9C;--night:#1C1C1E;--night-line:#2E2E31}
+  .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
+    body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
+  }
+}
+/* text on accent fills follows the page colour so it stays readable in both modes */
+.globe-tip.been,.clip-tag{color:var(--paper)}
+
+/* ---------- Print: a clean, resume-like page ---------- */
+@media print{
+  :root,.theme-eng,.theme-law,.theme-about{--paper:#fff;--tint:#fff;--ink:#000;--ink-2:#333;--line:#bbb;--accent:#000;--night:#fff;--on-night:#000;--on-night-2:#333}
+  @page{margin:16mm 14mm}
+  body{background:#fff!important;color:#000;font-size:11pt;background-image:none!important}
+  .site-header,.menu-btn,.skip,.crumbs,.page-index,.next-page,.btn-row,.copy-status,.site-footer,.keys,.spotlight,
+  .demo,.datapath,#torque,#uart,.dp-scroll,.travel canvas,.globe,.clip,video,.j-filter,.covers .cover-icon,.music-credit{display:none!important}
+  .band,.theme-law .page-head,.theme-about .page-head{background:none!important;box-shadow:none!important;clip-path:none!important;color:#000!important}
+  .band .contact h2{font-size:14pt}
+  a{color:#000;text-decoration:underline}
+  main a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:#333;word-break:break-all}
+  .print-only{display:block!important;margin-top:6pt}
+  .j-row,.team,.song,.games li,ol.rank li,.book,.entry li,.project{break-inside:avoid}
+  .theme-law .page-head,.theme-about .page-head{--ink:#000;--ink-2:#333;--accent:#000;--line:#bbb}
+  .theme-law .page-head .facts{border-top-color:#000}
+  h1{font-size:26pt!important}
+  .statement{font-size:18pt!important}
+  .diagram{display:none!important}
+  section:has(.datapath),section:has(.demo),section:has(.globe),section:has(.clip){display:none!important}
+  h2{font-size:17pt!important}
+  .page-head,.hero{padding-block:0 12pt!important}
+  .section{padding-block:10pt}
+  h1,h2,h3{break-after:avoid}
+  img{max-width:60%!important}
+  .portrait{max-width:220px;aspect-ratio:auto}
+  *{animation:none!important;transition:none!important}
+}
+@media (max-width:560px){.theme-law .prose p{text-align:left}}
