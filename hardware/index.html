@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=61bca7da">
+<link rel="stylesheet" href="/assets/site.css?v=5076ba66">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="theme-eng">
@@ -107,76 +107,37 @@
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="14" x2="22" y2="14"/><line x1="8" y1="2" x2="8" y2="22"/><line x1="14" y1="2" x2="14" y2="22"/></svg>
         <h3>Image Processing &amp; Display Controller (IPDC)</h3>
         <p>Designed a Verilog image processing controller supporting 9 operations on a 16×16 RGB image: origin shifts, scaling, 3×3 median filtering via combinational bubble-sort, YCbCr conversion using ×256 fixed-point arithmetic, and census transform. Taken through the full ASIC flow: RTL verification in Xcelium, synthesis with Synopsys DC, and physical implementation in Cadence Innovus targeting ASAP7 7nm with a 608 ps critical path.</p>
-        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>Synopsys DC</li><li>Cadence Innovus</li><li>ASAP7 7nm</li><li>Xcelium</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>┌──────────┐    ┌──────────┐    ┌──────────┐
-│  16×16   │───▶│   FSM    │───▶│ DISPLAY  │
-│  RGB IN  │    │ 12-state │    │ mux out  │
-└──────────┘    └────┬─────┘    └──────────┘
-                     │
-          ┌──────────┼──────────┐
-          ▼          ▼          ▼
-     ┌────────┐ ┌────────┐ ┌────────┐
-     │ Median │ │ YCbCr  │ │ Census │
-     │ Sort-9 │ │ ×256fp │ │ 3×3    │
-     └────────┘ └────────┘ └────────┘
-Ops: LOAD SHIFT×4 SCALE×2 MED YCbCr CENSUS
-Full ASIC flow: Xcelium → Synopsys DC → Innovus
-ASAP7 7nm | 608ps critical path | ~1.6 GHz max</pre></details>
+        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>Synopsys DC</li><li>Cadence Innovus</li><li>ASAP7 7nm</li><li>Xcelium</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>16×16 RGB image</strong><span>input</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Control FSM</strong><span>12 states</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Display</strong><span>output mux</span></div></div><p class="bd-label">The FSM drives</p><div class="bd-row bd-par"><div class="bd-node"><strong>Median filter</strong><span>3×3, bubble sort</span></div><div class="bd-node"><strong>YCbCr convert</strong><span>×256 fixed-point</span></div><div class="bd-node"><strong>Census transform</strong><span>3×3</span></div></div><ul class="bd-notes"><li>Load, then 9 operations: shift ×4, scale ×2, median, YCbCr, census</li><li>Xcelium → Synopsys DC → Innovus on ASAP7 7nm</li><li>608 ps critical path, about 1.6 GHz</li></ul></div></details>
       </article>
       <article class="project">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
         <h3>Multi-Cycle MIPS CPU</h3>
         <p>Designed a multi-cycle MIPS processor with an 8-state one-hot FSM, shared-adder ALU, and 32×32 register file. Optimized power via enable-gated pipeline registers and ALU input isolation, and timing via pre-computed branch targets and a balanced OR reduction tree. Synthesized on ASAP7 7nm with clock gating and verified through gate-level simulation with SDF back-annotated timing.</p>
-        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>Synopsys DC</li><li>ASAP7 7nm</li><li>NCVerilog</li><li>GLS</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>┌──────┐  ┌──────┐  ┌──────┐  ┌──────┐  ┌──────┐
-│ IDLE │─▶│FETCH │─▶│DECODE│─▶│ EXEC │─▶│  WB  │
-└──────┘  └──────┘  └──────┘  └──┬───┘  └──────┘
-                                 │ mem only
-                            ┌────▼────┐
-                            │ MEM_DEL │─▶ MEM ─▶ WB
-                            └─────────┘
-One-hot FSM | Shared adder | Enable-gated regs
-ALU isolation | Branch pre-compute | Zero OR tree
-Synopsys DC | ASAP7 7nm | GLS + SDF timing</pre></details>
+        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>Synopsys DC</li><li>ASAP7 7nm</li><li>NCVerilog</li><li>GLS</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>Idle</strong></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Fetch</strong></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Decode</strong></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Execute</strong></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Write back</strong></div></div><p class="bd-label">Loads and stores only, after Execute</p><div class="bd-row bd-par"><div class="bd-node"><strong>Memory delay</strong></div><div class="bd-node"><strong>Memory</strong></div><div class="bd-node"><strong>Write back</strong></div></div><ul class="bd-notes"><li>One-hot FSM, shared adder, enable-gated registers</li><li>ALU input isolation, pre-computed branches, balanced OR tree</li><li>Synopsys DC on ASAP7 7nm, gate-level simulation with SDF timing</li></ul></div></details>
       </article>
       <article class="project">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         <h3>Fixed-Point ALU with MAC &amp; Overflow Detection</h3>
         <p>Implemented a signed fixed-point ALU (7-bit integer, 5-bit fraction) supporting 8 operations including addition, subtraction, multiplication, multiply-accumulate (MAC), XNOR, ReLU, mean, and absolute maximum. Designed persistent overflow assertion across uninterrupted MAC sequences and verified against constrained-random test vectors.</p>
-        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>NCVerilog</li><li>DVE</li><li>Fixed-Point</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>┌─────────────────────────────────┐
-│  A [11:0]  ──▶ ┌─────┐          │
-│                │ ALU │──▶ Result│
-│  B [11:0]  ──▶ │ MAC │──▶ Accum │
-│                └─────┘          │
-│  Format: [sign][7-int].[5-frac] │
-└─────────────────────────────────┘
-Ops: ADD SUB MUL MAC XNOR ReLU MEAN ABSMAX
-Persistent overflow across MAC sequences
-Verified: 9 patterns + 10K random vectors</pre></details>
+        <ul class="tags" aria-label="Built with"><li>Verilog</li><li>NCVerilog</li><li>DVE</li><li>Fixed-Point</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>A, B inputs</strong><span>12-bit signed, 7 integer + 5 fraction bits</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>ALU + MAC</strong><span>8 operations</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Result, accumulator</strong><span>with sticky overflow flag</span></div></div><ul class="bd-notes"><li>Operations: add, subtract, multiply, MAC, XNOR, ReLU, mean, absolute max</li><li>Overflow stays set across an uninterrupted MAC sequence</li><li>Verified with 9 directed patterns and 10,000 random vectors</li></ul></div></details>
       </article>
       <article class="project">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
         <h3>Real-Time Software Defined Radio (SDR) Receiver</h3>
         <p>Developed a multi-threaded C++ pipeline to demodulate real-time FM mono/stereo audio from raw 8-bit IQ samples, implementing FIR filters, block convolution, and fractional resampling. Implemented Radio Data System digital decoding path including carrier recovery via squaring nonlinearity, matched filtering, and Manchester decoding.</p>
-        <ul class="tags" aria-label="Built with"><li>C++</li><li>DSP</li><li>Linux</li><li>Multithreading</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>IQ Samples ──▶ FIR BPF ──▶ FM Demod ──▶ Audio
-  8-bit I/Q     Custom       PLL         48kHz
-                taps        recovery     stereo
-Multi-threaded C++ | Block convolution | RDS decode</pre></details>
+        <ul class="tags" aria-label="Built with"><li>C++</li><li>DSP</li><li>Linux</li><li>Multithreading</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>IQ samples</strong><span>8-bit I/Q</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Front end</strong><span>low-pass FIR, decimate</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>FM demodulator</strong></div></div><p class="bd-label">The demodulated signal splits into</p><div class="bd-row bd-par"><div class="bd-node"><strong>Mono</strong><span>low-pass, resample to 48 kHz</span></div><div class="bd-node"><strong>Stereo</strong><span>19 kHz pilot PLL, band-pass</span></div><div class="bd-node"><strong>RDS</strong><span>squaring carrier recovery, matched filter, Manchester decode</span></div></div><ul class="bd-notes"><li>Multi-threaded C++ on Linux, block convolution, fractional resampling</li></ul></div></details>
       </article>
       <article class="project">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         <h3>Hardware-Accelerated Image Decompression System</h3>
         <p>Architected a SystemVerilog upsampling and colorspace conversion pipeline on an Altera DE2 FPGA, implementing a 6-tap FIR filter using shared MAC blocks with ≥75% multiplier utilization. Implemented fixed-point block IDCT module using dual-port RAMs and 4 shared multipliers at ≥95% utilization.</p>
-        <ul class="tags" aria-label="Built with"><li>SystemVerilog</li><li>FPGA</li><li>ModelSim</li><li>SRAM</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>SRAM ──▶ IDCT ──▶ Upsample ──▶ YCbCr→RGB
-         8x8      6-tap FIR     Fixed-pt
-         block    shared MAC    pipeline
-Altera DE2 FPGA | ≥95% multiplier utilization</pre></details>
+        <ul class="tags" aria-label="Built with"><li>SystemVerilog</li><li>FPGA</li><li>ModelSim</li><li>SRAM</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>SRAM</strong><span>compressed image</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>IDCT</strong><span>8×8 blocks, 4 shared multipliers</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>Upsample</strong><span>6-tap FIR, shared MAC</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>YCbCr → RGB</strong><span>fixed-point pipeline</span></div></div><ul class="bd-notes"><li>Altera DE2 FPGA</li><li>Multiplier use: at least 95% in the IDCT, at least 75% in the FIR</li></ul></div></details>
       </article>
       <article class="project">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
         <h3>3D Spatial Measurement System</h3>
         <p>Designed a firmware driver in C within the Keil IDE to interface with a LiDAR sensor via I2C and UART. Implemented servo motor control logic for 360-degree scanning.</p>
-        <ul class="tags" aria-label="Built with"><li>C</li><li>Keil</li><li>UART/I2C</li><li>MATLAB</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><pre>LiDAR ──I2C──▶ MCU ──UART──▶ PC ──▶ MATLAB 3D
-TFMini        Keil C         Serial   Point Cloud
-Servo sweep 360° | Distance + angle → (x,y,z)</pre></details>
+        <ul class="tags" aria-label="Built with"><li>C</li><li>Keil</li><li>UART/I2C</li><li>MATLAB</li></ul><details class="diagram"><summary>Block diagram <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><div class="bd"><div class="bd-row"><div class="bd-node"><strong>LiDAR sensor</strong><span>TFMini, on a servo</span></div><span class="bd-arrow lbl" aria-hidden="true"><em>I2C</em></span><div class="bd-node"><strong>MCU</strong><span>C firmware in Keil</span></div><span class="bd-arrow lbl" aria-hidden="true"><em>UART</em></span><div class="bd-node"><strong>PC</strong><span>serial link</span></div><span class="bd-arrow" aria-hidden="true"><em></em></span><div class="bd-node"><strong>MATLAB</strong><span>3D point cloud</span></div></div><ul class="bd-notes"><li>The servo sweeps 360°; each distance and angle becomes an (x, y, z) point</li></ul></div></details>
       </article>
     </div>
   </section>
