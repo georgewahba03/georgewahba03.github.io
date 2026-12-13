@@ -53,3 +53,32 @@
   });
   render();
 })();
+
+// Song previews. One shared Audio element: browsers only allow sound after a click or tap,
+// and reusing the element a click unlocked lets later hovers play (Safari included).
+(() => {
+  const covers = document.querySelectorAll('.cover[data-src]');
+  if (!covers.length) return;
+  const audio = new Audio();
+  audio.volume = 0.6;
+  let cur = null;
+  const stop = () => {
+    audio.pause();
+    if (cur) cur.setAttribute('aria-pressed', 'false');
+    cur = null;
+  };
+  const play = b => {
+    stop();
+    cur = b;
+    b.setAttribute('aria-pressed', 'true');
+    audio.src = b.dataset.src;
+    // Rejected until the visitor has clicked or tapped once; the play icon invites that click.
+    audio.play().catch(() => { if (cur === b) stop(); });
+  };
+  audio.addEventListener('ended', stop);
+  covers.forEach(b => {
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && cur !== b) play(b); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && cur === b) stop(); });
+    b.addEventListener('click', () => (cur === b ? stop() : play(b)));
+  });
+})();
