@@ -139,8 +139,6 @@ main{display:block}
 /* ---------- Home hero ---------- */
 .hero{padding-top:clamp(32px,6vw,88px);padding-bottom:clamp(64px,8vw,120px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:end}
-.hero .who{font-size:var(--step-1);font-weight:500;margin-bottom:28px}
-.hero .who span{color:var(--ink-2);font-weight:400}
 .hero h1{font-size:clamp(2.75rem,1.3rem + 4.4vw,5.25rem);max-width:13ch}
 .hero h1 .line{display:block}
 .hero h1 .line + .line{color:var(--ink-2);font-style:italic;font-variation-settings:'opsz' 144,'SOFT' 100}
@@ -607,3 +605,30 @@ kbd{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;padding:
 .page-index a:hover::after,.page-index a:focus-visible::after{opacity:1}
 @media (max-width:560px){.page-index ul{gap:4px;justify-content:space-between}.page-index a{padding:10px 2px;font-size:1.25rem}}
 @media (max-width:699px),(hover:none){.page-index a::after{display:none}}
+
+/* ---------- Overnight polish ---------- */
+html{scroll-behavior:smooth}
+/* Entry bullets: a whole-pixel dash renders evenly on every row */
+.entry li::before{height:2px;top:.7em}
+/* Targets at least 24px tall for small links outside running text */
+.song figcaption a{display:inline-block;padding-block:2px;min-height:24px}
+.theme-law .facts dd a{display:inline-block;padding-block:2px}
+/* EV demo on very small phones: drop the axis labels, the readout says Regen or not */
+@media (max-width:420px){.ev-axis{display:none}.ev-meter{grid-template-columns:5rem minmax(0,1fr) auto}}
+/* Reading progress along the bottom of the header (browsers with scroll-driven animation) */
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    body:not(.home) .site-header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);animation:readProgress linear both;animation-timeline:scroll(root)}
+    @keyframes readProgress{to{transform:scaleX(1)}}
+  }
+}
+/* 404: the number as a serial signal */
+.nf-signal{margin-top:36px;max-width:420px}
+.nf-wave{width:100%;height:auto;overflow:visible}
+.nf-wave polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:nfDraw 1.6s var(--ease) .2s forwards}
+.nf-wave text{font-size:12px;fill:var(--ink-2);text-anchor:middle;font-variant-numeric:tabular-nums}
+.nf-signal figcaption{margin-top:10px;font-size:.9375rem;color:var(--ink-2)}
+@keyframes nfDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.nf-wave polyline{stroke-dashoffset:0}}
+.j-year{transition:color .25s}
+.j-row:not(.j-head):hover .j-year{color:var(--accent)}
