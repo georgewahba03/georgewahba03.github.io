@@ -4,7 +4,6 @@
 @font-face{font-family:'Fraunces';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/fraunces.woff2) format('woff2')}
 @font-face{font-family:'Fraunces';font-style:italic;font-weight:300 600;font-display:swap;src:url(/assets/fonts/fraunces-italic.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/geist.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}
 
 :root{
   --paper:#F4F4F2;
@@ -23,7 +22,7 @@
 
   --serif:'Fraunces',Georgia,'Times New Roman',serif;
   --sans:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --mono:var(--sans);
 
   --step-0:1.0625rem;           /* body 17px */
   --step-1:1.25rem;
@@ -186,7 +185,7 @@ main{display:block}
 .entry li::before{content:"";position:absolute;left:2px;top:.72em;width:8px;height:1.5px;background:var(--accent)}
 .entry p{color:var(--ink-2)}
 .entry .entry-lead{color:var(--ink);margin-bottom:16px}
-.entry .tags,.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:20px;list-style:none;font-family:var(--mono);font-size:.8125rem;color:var(--ink-2)}
+.entry .tags,.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:20px;list-style:none;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.8125rem;color:var(--ink-2)}
 .entry .tags li,.tags li{padding:0;max-width:none}
 .entry .tags li::before,.tags li::before{display:none}
 .tags li + li{position:relative}
@@ -204,7 +203,7 @@ main{display:block}
 .diagram summary svg{width:18px;height:18px;transition:transform .35s var(--ease)}
 .diagram[open] summary svg{transform:rotate(45deg)}
 .diagram summary:hover{color:var(--accent)}
-.diagram pre{margin:0;padding:4px 16px 18px;overflow-x:auto;font-family:ui-monospace,'SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:.78rem;line-height:1.45;color:var(--ink);-webkit-overflow-scrolling:touch}
+.diagram pre{margin:0;padding:4px 16px 18px;overflow-x:auto;font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:.78rem;line-height:1.45;color:var(--ink);-webkit-overflow-scrolling:touch}
 .diagram pre b{color:var(--accent);font-weight:600}
 
 /* ---------- Skills ---------- */
@@ -245,12 +244,12 @@ main{display:block}
 .dp-stage.on + .dp-name,.dp-stage.on + .dp-name + .dp-sub{fill:var(--paper)}
 .dp-wire{stroke:var(--line);stroke-width:1.5;transition:stroke .4s}
 .dp-wire.on{stroke:var(--accent);stroke-width:2.5}
-.dp-reg{font-family:var(--mono);font-size:10.5px;fill:var(--ink-2);text-anchor:middle}
+.dp-reg{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10.5px;fill:var(--ink-2);text-anchor:middle}
 .dp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px}
 .dp-controls .btn{min-height:44px;padding:0 16px;font-size:.9375rem}
-.dp-readout{margin-left:auto;font-family:var(--mono);font-size:.875rem;color:var(--ink-2);text-align:right}
+.dp-readout{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.875rem;color:var(--ink-2);text-align:right}
 .dp-readout strong{color:var(--ink);font-weight:600}
-.dp-step{margin-top:14px;font-family:var(--mono);font-size:.875rem;color:var(--ink)}
+.dp-step{margin-top:14px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.875rem;color:var(--ink)}
 
 /* ---------- About ---------- */
 .about-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(32px,6vw,96px);align-items:end}
@@ -345,7 +344,7 @@ main{display:block}
   background-size:32px 32px;
 }
 .theme-eng :is(h1,h2,.t-title,.project h3,.statement){font-weight:500;letter-spacing:-.035em}
-.theme-eng :is(.entry-when,.skills ul){font-family:var(--mono);font-size:.875rem}
+.theme-eng :is(.entry-when,.skills ul){font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.875rem}
 .theme-eng .btn-primary:hover{box-shadow:0 6px 18px -6px rgba(242,165,65,.45)}
 
 /* ---------- Law page: law report ---------- */
@@ -458,3 +457,19 @@ ol.rank .r-meta{color:var(--ink-2);font-size:.875rem}
 .games .r-note{color:var(--ink-2)}
 .games .r-meta{color:var(--ink-2);font-size:.875rem}
 @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
+
+/* Ideas borrowed from Brittany Chiang's portfolio: dim the other entries on hover, a cursor spotlight on the dark pages, and a sticky section index. */
+@media (hover:hover){
+  .entry,.track{transition:opacity .3s}
+  .entries:has(.entry:hover) .entry:not(:hover),.tracks:has(.track:hover) .track:not(:hover){opacity:.45}
+}
+.theme-eng .spotlight{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(560px at var(--mx,-999px) var(--my,-999px),rgb(242 165 65 / .07),transparent 80%)}
+.page-index{position:sticky;top:var(--header-h);z-index:90;background:var(--paper);border-bottom:1px solid var(--line)}
+.page-index ul{display:flex;gap:28px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.page-index ul::-webkit-scrollbar{display:none}
+.page-index a{display:block;padding:14px 0;white-space:nowrap;font-size:.9375rem;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.page-index a:hover{color:var(--ink)}
+.page-index a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+html:has(.page-index){scroll-padding-top:calc(var(--header-h) + 72px)}
+@media print{.page-index,.spotlight{display:none}}
+@media (prefers-reduced-motion:reduce){.entry,.track,.page-index a{transition:none}}

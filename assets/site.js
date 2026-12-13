@@ -98,3 +98,31 @@
     b.addEventListener('click', () => (cur === b ? stop() : play(b)));
   });
 })();
+
+// Cursor spotlight on the dark engineering pages (mouse only).
+if (document.body.classList.contains('theme-eng') && matchMedia('(hover: hover)').matches) {
+  const spot = document.createElement('div');
+  spot.className = 'spotlight';
+  document.body.append(spot);
+  addEventListener('pointermove', e => {
+    spot.style.setProperty('--mx', `${e.clientX}px`);
+    spot.style.setProperty('--my', `${e.clientY}px`);
+  }, { passive: true });
+}
+
+// Section index: underline the section currently in view.
+(() => {
+  const links = [...document.querySelectorAll('.page-index a')];
+  if (!links.length) return;
+  const byId = new Map(links.map(a => [a.hash.slice(1), a]));
+  const seen = new Set();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
+    const first = [...byId.keys()].find(id => seen.has(id));
+    if (!first) return;
+    const cur = byId.get(first);
+    links.forEach(a => a.setAttribute('aria-current', String(a === cur)));
+    cur.parentElement.parentElement.scrollLeft = cur.offsetLeft - 20; // keep the active item visible on phones
+  }, { rootMargin: '-30% 0px -60% 0px' }); // the band 30-40% down the screen decides
+  byId.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+})();
