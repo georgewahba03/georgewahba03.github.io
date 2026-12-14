@@ -399,3 +399,65 @@ const segment = (group, key, onChange) => {
     shots[0].focus();
   });
 })();
+
+/* photo albums: thumbnail stack opens a shared lightbox */
+(() => {
+  const dlg = document.getElementById('lightbox');
+  if (!dlg || !dlg.showModal) return;
+  const img = dlg.querySelector('.lb-img'), cap = dlg.querySelector('.lb-cap'),
+        count = dlg.querySelector('.lb-count'), title = dlg.querySelector('.lb-title');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const vt = fn => (document.startViewTransition && !still.matches) ? document.startViewTransition(fn) : (fn(), null);
+  let set = [], i = 0;
+
+  function show(n, dir = 0) {
+    i = (n + set.length) % set.length;
+    const t = set[i];
+    img.src = t.dataset.full; img.alt = t.alt;
+    cap.textContent = t.alt;
+    count.textContent = `${i + 1} / ${set.length}`;
+    if (dir && !still.matches) img.animate([{ opacity: 0, transform: `translateX(${dir * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }
+
+  document.querySelectorAll('.album-btn').forEach(btn => btn.addEventListener('click', () => {
+    set = [...btn.querySelectorAll('img')];
+    set.forEach(t => { new Image().src = t.dataset.full; });
+    title.textContent = btn.dataset.title;
+    dlg.classList.toggle('single', set.length < 2);
+    const first = set[0], pre = new Image();
+    pre.src = first.dataset.full;
+    // wait for the big image so the morph has something to land on
+    (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      first.style.viewTransitionName = 'album-photo';
+      const t = vt(() => { first.style.viewTransitionName = ''; img.style.viewTransitionName = 'album-photo'; show(0); dlg.showModal(); });
+      const done = () => { img.style.viewTransitionName = ''; };
+      t ? t.finished.finally(done) : done();
+    });
+  }));
+
+  function close() {
+    const thumb = set[i];
+    img.style.viewTransitionName = 'album-photo';
+    const t = vt(() => { img.style.viewTransitionName = ''; thumb.style.viewTransitionName = 'album-photo'; dlg.close(); });
+    const done = () => { thumb.style.viewTransitionName = ''; img.style.viewTransitionName = ''; };
+    t ? t.finished.finally(done) : done();
+  }
+
+  dlg.querySelector('.lb-prev').addEventListener('click', () => show(i - 1, -1));
+  dlg.querySelector('.lb-next').addEventListener('click', () => show(i + 1, 1));
+  dlg.querySelector('.lb-close').addEventListener('click', close);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  dlg.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target === dlg || e.target.classList.contains('lb-stage')) close(); });
+  dlg.addEventListener('keydown', e => {
+    if (set.length < 2) return;
+    if (e.key === 'ArrowRight') show(i + 1, 1);
+    else if (e.key === 'ArrowLeft') show(i - 1, -1);
+  });
+  let x0 = null, swiped = false;
+  dlg.addEventListener('pointerdown', e => { x0 = e.clientX; swiped = false; });
+  dlg.addEventListener('pointerup', e => {
+    if (x0 === null || set.length < 2) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) swiped = true, show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+})();
