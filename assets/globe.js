@@ -12,6 +12,11 @@
   const css = getComputedStyle(document.body);
   const c = n => css.getPropertyValue(n).trim();
   const colors = { sea: c('--tint'), land: c('--line'), visited: c('--accent'), edge: c('--paper'), ink: c('--ink-2') };
+  addEventListener('themechange', () => { // re-read the palette when the light/dark toggle changes it
+    const cs = getComputedStyle(document.body);
+    Object.assign(colors, { sea: cs.getPropertyValue('--tint').trim(), land: cs.getPropertyValue('--line').trim(), visited: cs.getPropertyValue('--accent').trim(), edge: cs.getPropertyValue('--paper').trim(), ink: cs.getPropertyValue('--ink-2').trim() });
+    draw();
+  });
 
   const world = await (await fetch('/assets/world.json')).json();
   const ctx = canvas.getContext('2d');

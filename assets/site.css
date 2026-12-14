@@ -649,21 +649,38 @@ html{scroll-behavior:smooth}
 .copy-status{min-height:1.5em;margin-top:12px;font-size:.9375rem;color:var(--on-night-2)}
 .portrait picture{display:contents}
 
-/* ---------- Dark mode (Home, Law, About; Engineering is already dark) ---------- */
+/* ---------- Dark mode (Home, Law, About; Engineering is dark unless the visitor picks light) ----------
+   Follows the device setting until the visitor uses the toggle; the choice is stored as data-theme on <html>. */
 @media (prefers-color-scheme:dark){
-  :root{color-scheme:dark;
+  :root:not([data-theme=light]){color-scheme:dark;
     --paper:#121416;--tint:#1B1E21;--ink:#ECE9E2;--ink-2:#A9A59D;--line:#2E3236;
     --accent:#F08A5D;--accent-hover:#FFA47D;--night:#0A0B0C;--night-2:#141618;--night-line:#26292C}
-  .theme-law{--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;
+  :root:not([data-theme=light]) .theme-law{--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;
     --accent:#E9C27A;--accent-hover:#F5D79E;--night:#0F0A0B;--night-line:#2E2124}
-  .theme-about{--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;
+  :root:not([data-theme=light]) .theme-about{--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;
     --accent:#FF6B7F;--accent-hover:#FF8C9C;--night:#1C1C1E;--night-line:#2E2E31}
-  .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
+  :root:not([data-theme=light]) .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
   @media (hover:hover) and (prefers-reduced-motion:no-preference){
-    body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
-    body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
+    :root:not([data-theme=light]) body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
+    :root:not([data-theme=light]) body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
   }
 }
+
+  :root[data-theme=dark]{color-scheme:dark;
+    --paper:#121416;--tint:#1B1E21;--ink:#ECE9E2;--ink-2:#A9A59D;--line:#2E3236;
+    --accent:#F08A5D;--accent-hover:#FFA47D;--night:#0A0B0C;--night-2:#141618;--night-line:#26292C}
+  :root[data-theme=dark] .theme-law{--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;
+    --accent:#E9C27A;--accent-hover:#F5D79E;--night:#0F0A0B;--night-line:#2E2124}
+  :root[data-theme=dark] .theme-about{--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;
+    --accent:#FF6B7F;--accent-hover:#FF8C9C;--night:#1C1C1E;--night-line:#2E2E31}
+  :root[data-theme=dark] .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    :root[data-theme=dark] body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
+    :root[data-theme=dark] body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
+  }
+
+/* Engineering in light mode, only when chosen with the toggle */
+:root[data-theme=light] .theme-eng{color-scheme:light;--paper:#F3F6F8;--tint:#E7EDF1;--ink:#0F171E;--ink-2:#44525E;--line:#C9D3DA;--accent:#A65F00;--accent-hover:#C07000;--accent-night:#F2A541;--regen:#17694F}
 /* text on accent fills follows the page colour so it stays readable in both modes */
 .globe-tip.been,.clip-tag{color:var(--paper)}
 
@@ -695,3 +712,46 @@ html{scroll-behavior:smooth}
   *{animation:none!important;transition:none!important}
 }
 @media (max-width:560px){.theme-law .prose p{text-align:left}}
+
+/* ---------- Theme toggle ---------- */
+.site-header .brand{margin-right:auto}
+.site-header .nav{order:2}
+.theme-toggle{order:3;display:inline-grid;place-items:center;width:44px;height:44px;margin-left:6px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}
+.theme-toggle:hover{border-color:var(--ink);color:var(--accent)}
+.theme-toggle svg{width:20px;height:20px;transition:transform .5s var(--ease)}
+.theme-toggle .moon{display:none}
+.is-dark .theme-toggle .sun{display:none}
+.is-dark .theme-toggle .moon{display:block}
+.theme-toggle:active svg{transform:rotate(-30deg) scale(.9)}
+@media (max-width:860px){.js .menu-btn{order:4}.theme-toggle{margin-left:0}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* ---------- Hero photo flip (Home): suit photo crossfades to the casual one ---------- */
+.portrait.flip{position:relative}
+.flip-back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease)}
+@media (hover:hover){.portrait.flip:hover .flip-back{opacity:1}}
+.portrait.flip.flipped .flip-back{opacity:1}
+.portrait.flip{cursor:pointer}
+
+/* ---------- Toronto clock ---------- */
+.local-time{margin-top:6px;font-size:.9375rem;color:var(--on-night-2);font-variant-numeric:tabular-nums}
+
+/* ---------- Penalty game (About) ---------- */
+.pk{margin-top:clamp(40px,6vw,72px);padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint)}
+.pk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
+.pk-head .subhead{margin:0}
+.pk-score{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pk-pitch{display:block;width:100%;max-width:560px;margin:20px auto 8px;overflow:visible}
+.pk-net{fill:var(--paper)}
+.pk-mesh{stroke:var(--line);stroke-width:1;fill:none}
+.pk-frame{stroke:var(--ink);stroke-width:5;fill:none;stroke-linejoin:round}
+.pk-line{stroke:var(--line);stroke-width:2}
+.pk-keeper{fill:var(--accent);stroke:var(--accent);stroke-width:7;stroke-linecap:round;transform-box:view-box;transform-origin:200px 150px;transition:transform .45s var(--ease)}
+.pk-keeper circle,.pk-keeper rect{stroke:none}
+.pk-ball{fill:var(--ink);transition:transform .45s var(--ease)}
+.pk-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.pk-controls .btn{min-height:44px;min-width:96px}
+.pk-controls .btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){.pk-keeper,.pk-ball,.flip-back{transition:none}}
+@media print{.pk,.theme-toggle,.local-time,.flip-back{display:none!important}}
+[hidden]{display:none!important}

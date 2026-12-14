@@ -290,3 +290,110 @@ const segment = (group, key, onChange) => {
     btn._t = setTimeout(() => { btn.textContent = 'Copy email'; status.textContent = ''; }, 2500);
   });
 })();
+
+// Light/dark toggle. Follows the device until clicked; the choice is saved. Engineering pages default to dark.
+(() => {
+  const btn = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  const root = document.documentElement, eng = document.body.classList.contains('theme-eng');
+  const osDark = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : (eng || osDark.matches);
+  const sync = () => {
+    root.classList.toggle('is-dark', isDark());
+    btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    dispatchEvent(new Event('themechange'));
+  };
+  btn.hidden = false;
+  sync();
+  osDark.addEventListener('change', sync);
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      sync();
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    // A circle grows from the button to reveal the new colours.
+    const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' });
+    });
+  });
+})();
+
+// Hero photo flip on Home: hover on desktop, tap on touch screens.
+(() => {
+  const fig = document.querySelector('.portrait.flip');
+  if (fig) fig.addEventListener('click', () => fig.classList.toggle('flipped'));
+})();
+
+// Toronto clock in the contact band.
+(() => {
+  const el = document.querySelector('.local-time');
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', weekday: 'short', hour12: true });
+  const STATUS = [ // [from hour, weekday line, weekend line]
+    [0, 'Probably asleep.', 'Probably asleep.'],
+    [7, 'Probably on my first coffee.', 'Probably still asleep.'],
+    [9, 'Probably in class.', 'Probably on the soccer field.'],
+    [12, 'Probably grabbing lunch.', 'Probably grabbing lunch.'],
+    [13, 'Probably in the library.', 'Probably out with friends.'],
+    [17, 'Probably at the gym.', 'Probably playing FIFA.'],
+    [19, 'Probably reading cases.', 'Probably watching a Nolan film.'],
+    [23, 'Probably still reading cases.', 'Probably still up.'],
+  ];
+  const tick = () => {
+    const parts = Object.fromEntries(fmt.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const h24 = (+parts.hour % 12) + (parts.dayPeriod.toLowerCase().startsWith('p') ? 12 : 0);
+    const weekend = parts.weekday === 'Sat' || parts.weekday === 'Sun';
+    const row = STATUS.filter(s => s[0] <= h24).pop();
+    el.textContent = `It's ${parts.hour}:${parts.minute} ${parts.dayPeriod.toLowerCase().replace(/\./g, '')} in Toronto. ${row[weekend ? 2 : 1]}`;
+  };
+  el.hidden = false;
+  tick();
+  setInterval(tick, 30000);
+})();
+
+// Penalty game (About): five shots, the keeper guesses a side.
+(() => {
+  const pk = document.getElementById('pk');
+  if (!pk) return;
+  const keeper = pk.querySelector('.pk-keeper'), ball = pk.querySelector('.pk-ball'), score = pk.querySelector('.pk-score');
+  const shots = [...pk.querySelectorAll('[data-side]')], again = pk.querySelector('.pk-again');
+  const X = { left: -120, centre: 0, right: 120 };
+  const DIVE = { left: 'translate(-104px,10px) rotate(-62deg)', centre: 'translateY(-6px)', right: 'translate(104px,10px) rotate(62deg)' };
+  let taken = 0, goals = 0;
+  const reset = () => { keeper.style.transform = ''; ball.style.transform = ''; };
+  shots.forEach(b => b.addEventListener('click', () => {
+    const side = b.dataset.side, guess = ['left', 'centre', 'right'][Math.floor(Math.random() * 3)];
+    shots.forEach(s => (s.disabled = true));
+    reset();
+    requestAnimationFrame(() => {
+      keeper.style.transform = DIVE[guess];
+      ball.style.transform = `translate(${X[side]}px,-120px)`;
+    });
+    taken++;
+    const saved = guess === side;
+    if (!saved) goals++;
+    setTimeout(() => {
+      const line = saved ? 'Saved!' : 'Goal.';
+      if (taken < 5) {
+        score.textContent = `${line} You've scored ${goals} of ${taken}.`;
+        shots.forEach(s => (s.disabled = false));
+      } else {
+        score.textContent = `${line} Final: you scored ${goals} of 5. ${goals >= 4 ? 'You got the better of me.' : goals <= 2 ? 'Clean sheet energy.' : 'Not bad.'}`;
+        again.hidden = false;
+        again.focus();
+      }
+    }, 600);
+  }));
+  again.addEventListener('click', () => {
+    taken = goals = 0; reset(); again.hidden = true;
+    shots.forEach(s => (s.disabled = false));
+    score.textContent = 'Five shots. Pick a corner.';
+    shots[0].focus();
+  });
+})();
