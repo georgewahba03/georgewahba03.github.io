@@ -364,7 +364,8 @@ const segment = (group, key, onChange) => {
   const keeper = pk.querySelector('.pk-keeper'), ball = pk.querySelector('.pk-ball'), score = pk.querySelector('.pk-score');
   const shots = [...pk.querySelectorAll('[data-side]')], again = pk.querySelector('.pk-again');
   const X = { left: -120, centre: 0, right: 120 };
-  const DIVE = { left: 'translate(-104px,10px) rotate(-62deg)', centre: 'translateY(-6px)', right: 'translate(104px,10px) rotate(62deg)' };
+  // Shots land at mid-height in the corners; a full-stretch dive covers that spot (keeper pivots at the feet).
+  const DIVE = { left: 'translate(-70px,-20px) rotate(-75deg)', centre: 'translateY(-6px)', right: 'translate(70px,-20px) rotate(75deg)' };
   let taken = 0, goals = 0;
   const reset = () => { keeper.style.transform = ''; ball.style.transform = ''; };
   shots.forEach(b => b.addEventListener('click', () => {
@@ -373,11 +374,12 @@ const segment = (group, key, onChange) => {
     reset();
     requestAnimationFrame(() => {
       keeper.style.transform = DIVE[guess];
-      ball.style.transform = `translate(${X[side]}px,-120px)`;
+      ball.style.transform = `translate(${X[side]}px,-90px)`;
     });
     taken++;
     const saved = guess === side;
     if (!saved) goals++;
+    if (saved) setTimeout(() => { ball.style.transform = `translate(${X[side] * 0.45}px,-28px)`; }, 430); // parried back out
     setTimeout(() => {
       const line = saved ? 'Saved!' : 'Goal.';
       if (taken < 5) {

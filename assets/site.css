@@ -488,7 +488,7 @@ html:has(.page-index){scroll-padding-top:calc(var(--header-h) + 72px)}
 .ev-wheel{fill:var(--line);transition:fill .2s}
 .ev-motor{fill:var(--tint);stroke:var(--line);stroke-width:1.5;transition:fill .2s,stroke .2s,opacity .3s}
 .ev-motor.off{opacity:.25}
-.ev-tag{font-size:13px;font-weight:600;fill:var(--ink-2);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.ev-tag{font-size:13px;font-weight:600;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .ev-panel{display:grid;gap:24px}
 .ev-pedal{display:grid;gap:10px}
 .ev-pedal label{font-weight:600}
