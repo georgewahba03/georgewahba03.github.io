@@ -414,7 +414,7 @@ const segment = (group, key, onChange) => {
     i = (n + set.length) % set.length;
     const t = set[i];
     img.src = t.dataset.full; img.alt = t.alt;
-    cap.textContent = t.alt;
+    cap.textContent = t.dataset.cap || t.alt;
     count.textContent = `${i + 1} / ${set.length}`;
     if (dir && !still.matches) img.animate([{ opacity: 0, transform: `translateX(${dir * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
