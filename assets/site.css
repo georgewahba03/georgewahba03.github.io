@@ -763,6 +763,7 @@ html{scroll-behavior:smooth}
 .album-stack img:nth-child(1){z-index:3;transform:rotate(-5deg)}
 .album-stack img:nth-child(2){z-index:2;transform:translateX(17px) rotate(3deg)}
 .album-stack img:nth-child(3){z-index:1;transform:translateX(34px) rotate(8deg)}
+.album-stack img:nth-child(n+4){display:none}
 .album-btn:hover .album-stack img:nth-child(1),.album-btn:focus-visible .album-stack img:nth-child(1){transform:translateY(-3px) rotate(-8deg)}
 .album-btn:hover .album-stack img:nth-child(2),.album-btn:focus-visible .album-stack img:nth-child(2){transform:translate(24px,-1px) rotate(0)}
 .album-btn:hover .album-stack img:nth-child(3),.album-btn:focus-visible .album-stack img:nth-child(3){transform:translate(48px,-3px) rotate(9deg)}
