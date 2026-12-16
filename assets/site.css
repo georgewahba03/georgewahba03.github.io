@@ -495,21 +495,21 @@ html:has(.page-index){scroll-padding-top:calc(var(--header-h) + 72px)}
 .ev-pedal input{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
 .ev-scale,.ev-axis{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--ink-2)}
 .ev-meters{display:grid;gap:12px}
-.ev-meter{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 4.5rem;gap:14px;align-items:center}
+.ev-meter{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6rem;gap:14px;align-items:center}
 .ev-name{font-size:.9375rem}
-.ev-val{font-variant-numeric:tabular-nums;font-size:.9375rem;text-align:right;color:var(--ink)}
+.ev-val{font-variant-numeric:tabular-nums;font-size:.9375rem;text-align:right;color:var(--ink);white-space:nowrap}
 .ev-track{position:relative;height:14px;border-radius:7px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
 .ev-track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink-2)}
 .ev-track i{position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--accent);transition:left .15s var(--ease),width .15s var(--ease),background .15s}
 .ev-track i.regen{background:var(--regen,#2E8B6F)}
-.ev-axis{padding-inline:calc(7.5rem + 14px) calc(4.5rem + 14px)}
+.ev-axis{padding-inline:calc(7.5rem + 14px) calc(6rem + 14px)}
 .ev-state{min-height:3em;color:var(--ink-2)}
 .ev-state strong{color:var(--ink);font-weight:600}
 @media (max-width:700px){
   .ev{grid-template-columns:minmax(0,1fr)}
   .ev-car{max-width:130px}
-  .ev-meter{grid-template-columns:6rem minmax(0,1fr) 3.5rem;gap:10px}
-  .ev-axis{padding-inline:calc(6rem + 10px) calc(3.5rem + 10px)}
+  .ev-meter{grid-template-columns:6rem minmax(0,1fr) 5.5rem;gap:10px}
+  .ev-axis{padding-inline:calc(6rem + 10px) calc(5.5rem + 10px)}
 }
 
 .uart-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:24px}
@@ -614,7 +614,7 @@ html{scroll-behavior:smooth}
 .song figcaption a{display:inline-block;padding-block:2px;min-height:24px}
 .theme-law .facts dd a{display:inline-block;padding-block:2px}
 /* EV demo on very small phones: drop the axis labels, the readout says Regen or not */
-@media (max-width:420px){.ev-axis{display:none}.ev-meter{grid-template-columns:5rem minmax(0,1fr) auto}}
+@media (max-width:420px){.ev-axis{display:none}.ev-meter{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.ev-track{grid-column:1/-1;grid-row:2}}
 /* Reading progress along the bottom of the header (browsers with scroll-driven animation) */
 @supports (animation-timeline:scroll()){
   @media (prefers-reduced-motion:no-preference){
