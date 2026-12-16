@@ -554,7 +554,7 @@ html:has(.page-index){scroll-padding-top:calc(var(--header-h) + 72px)}
 @property --accent{syntax:'<color>';inherits:true;initial-value:#A0390F}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   body.home{transition:--paper .6s var(--ease),--tint .6s var(--ease),--ink .6s var(--ease),--ink-2 .6s var(--ease),--line .6s var(--ease),--accent .6s var(--ease)}
-  body.home:has(.tracks a[href="/engineering"]:hover){--paper:#0F171E;--tint:#16212B;--ink:#E6EDF2;--ink-2:#9FB0BE;--line:#26343F;--accent:#F2A541}
+  body.home:has(.tracks a[href="/engineering"]:hover){--paper:#F3F6F8;--tint:#E7EDF1;--ink:#0F171E;--ink-2:#44525E;--line:#C9D3DA;--accent:#A65F00}
   body.home:has(.tracks a[href="/legal"]:hover){--paper:#EFE8D8;--tint:#E6DDC8;--ink:#231C15;--ink-2:#54493C;--line:#CDBFA3;--accent:#7A1F2B}
   body.home:has(.tracks a[href="/about"]:hover){--paper:#FBFAF7;--tint:#F0EEE9;--ink:#141414;--ink-2:#55524D;--line:#DAD6CF;--accent:#C8102E}
 }
@@ -661,6 +661,7 @@ html{scroll-behavior:smooth}
     --accent:#FF6B7F;--accent-hover:#FF8C9C;--night:#1C1C1E;--night-line:#2E2E31}
   :root:not([data-theme=light]) .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
   @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    :root:not([data-theme=light]) body.home:has(.tracks a[href="/engineering"]:hover){--paper:#0F171E;--tint:#16212B;--ink:#E6EDF2;--ink-2:#9FB0BE;--line:#26343F;--accent:#F2A541}
     :root:not([data-theme=light]) body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
     :root:not([data-theme=light]) body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
   }
@@ -675,11 +676,13 @@ html{scroll-behavior:smooth}
     --accent:#FF6B7F;--accent-hover:#FF8C9C;--night:#1C1C1E;--night-line:#2E2E31}
   :root[data-theme=dark] .theme-law .page-head{background:#4A1119;box-shadow:0 0 0 100vmax #4A1119}
   @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    :root[data-theme=dark] body.home:has(.tracks a[href="/engineering"]:hover){--paper:#0F171E;--tint:#16212B;--ink:#E6EDF2;--ink-2:#9FB0BE;--line:#26343F;--accent:#F2A541}
     :root[data-theme=dark] body.home:has(.tracks a[href="/legal"]:hover){--paper:#1A1412;--tint:#241C19;--ink:#EFE6D4;--ink-2:#BFB09A;--line:#3B2F29;--accent:#E9C27A}
     :root[data-theme=dark] body.home:has(.tracks a[href="/about"]:hover){--paper:#111111;--tint:#1B1B1B;--ink:#F2F0EB;--ink-2:#A9A49C;--line:#2C2C2C;--accent:#FF6B7F}
   }
 
-/* Engineering in light mode, only when chosen with the toggle */
+/* Engineering in light mode: follows the OS setting, or the toggle */
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .theme-eng{color-scheme:light;--paper:#F3F6F8;--tint:#E7EDF1;--ink:#0F171E;--ink-2:#44525E;--line:#C9D3DA;--accent:#A65F00;--accent-hover:#C07000;--accent-night:#F2A541;--regen:#17694F}}
 :root[data-theme=light] .theme-eng{color-scheme:light;--paper:#F3F6F8;--tint:#E7EDF1;--ink:#0F171E;--ink-2:#44525E;--line:#C9D3DA;--accent:#A65F00;--accent-hover:#C07000;--accent-night:#F2A541;--regen:#17694F}
 /* text on accent fills follows the page colour so it stays readable in both modes */
 .globe-tip.been,.clip-tag{color:var(--paper)}
@@ -808,3 +811,4 @@ html{scroll-behavior:smooth}
 .travel-albums .album-stack{width:92px}
 .album-label strong{display:block;font-weight:600;color:var(--ink)}
 .travel-albums .album-label{text-align:left}
+.globe-credit{margin-top:20px;font-size:.8125rem}

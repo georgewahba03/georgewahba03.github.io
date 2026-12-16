@@ -39,7 +39,11 @@
   }
   const pinList = Object.values(pins);
   const pinOf = hit => hit && pins[hit === 'dot' ? 'Sint Maarten' : hit.properties.n];
-  let asked = null; // touch: the country whose "see the photos?" question is showing, so a second tap opens it
+  let asked = null; // touch: the pin whose "see the photos?" question is showing, so a second tap opens it
+  // Shown and named as one area with no line between them (the map's border there is disputed);
+  // each still has its own album, opened from its pin.
+  const JOINT = new Set(['Israel', 'Palestine']);
+  let pinHit = null, hoverPin = null; // the pin under the pointer, and the one being previewed
   let hover = null; // feature or 'dot' under the pointer
   const tip = document.createElement('p');
   tip.className = 'globe-tip';
@@ -62,9 +66,9 @@
     for (const f of world.features) {
       ctx.beginPath(); path(f);
       ctx.fillStyle = VISITED.has(f.properties.n) ? colors.visited : colors.land; ctx.fill();
-      ctx.strokeStyle = colors.edge; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.strokeStyle = JOINT.has(f.properties.n) ? ctx.fillStyle : colors.edge; ctx.lineWidth = 0.6; ctx.stroke();
     }
-    if (hover && hover !== 'dot') {
+    if (hover && hover !== 'dot' && !JOINT.has(hover.properties.n)) {
       ctx.beginPath(); path(hover); ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.5; ctx.stroke();
     }
     for (const p of DOTS) {
@@ -90,7 +94,7 @@
     }
     for (const p of pinList) {
       if (!p.box) continue;
-      const [x, y, px] = p.at, s = pinOf(hover) === p ? 34 : B, cy = y - 12 - B / 2;
+      const [x, y, px] = p.at, s = hoverPin === p ? 34 : B, cy = y - 12 - B / 2;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px, cy + B / 2); ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = colors.ink; ctx.fill();
       ctx.save(); ctx.translate(px, cy); ctx.rotate(-0.12);
@@ -105,7 +109,8 @@
   // What is under the pointer: the Sint Maarten dot, a country, or nothing (sea or off the globe).
   function pick(e) {
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, w = canvas.clientWidth;
-    for (const p of pinList) if (p.box && x >= p.box[0] && x <= p.box[2] && y >= p.box[1] && y <= p.box[3]) return p.f;
+    pinHit = pinList.find(p => p.box && x >= p.box[0] && x <= p.box[2] && y >= p.box[1] && y <= p.box[3]) || null;
+    if (pinHit) return pinHit.f;
     if (Math.hypot(x - w / 2, y - w / 2) > w / 2 - 2) return null;
     for (const p of DOTS) {
       const [dx, dy] = projection(p);
@@ -114,19 +119,20 @@
     const ll = projection.invert([x, y]);
     return world.features.find(f => d3.geoContains(f, ll)) || null;
   }
-  function showTip(e) {
-    const hit = pick(e);
-    if (hit !== hover) { hover = hit; draw(); }
+  // The album a hit opens: its pin, or the country's own album, except in the joint area where only the pins open albums.
+  const pinFor = hit => pinHit || (hit && hit !== 'dot' && JOINT.has(hit.properties.n) ? null : pinOf(hit));
+  function showTip(e, force) {
+    const hit = force ? force.f : pick(e), pin = force || pinFor(hit);
+    if (hit !== hover || pin !== hoverPin) { hover = hit; hoverPin = pin; draw(); }
     if (!hit) { tip.hidden = true; return; }
-    const name = hit === 'dot' ? 'Sint Maarten' : NAMES[hit.properties.n] || hit.properties.n;
+    const name = hit === 'dot' ? 'Sint Maarten' : !pin && JOINT.has(hit.properties.n) ? 'Israel and Palestine' : NAMES[hit.properties.n] || hit.properties.n;
     const been = hit === 'dot' || VISITED.has(hit.properties.n);
-    const pin = pinOf(hit);
     tip.classList.toggle('been', been);
     tip.classList.toggle('postcard', !!pin);
     if (pin) {
       const touch = e.pointerType !== 'mouse';
       tip.innerHTML = `<img src="${pin.im.src}" alt="" width="44" height="44"><span><strong>${name}</strong> Want to see the photos?<small>${touch ? 'Tap again to open' : 'Click to open'}</small></span>`;
-      asked = touch ? hit : null;
+      asked = touch ? pin : null;
     } else {
       tip.textContent = been ? `${name} \u00b7 visited${NOTES[name] ? ` \u00b7 ${NOTES[name]}` : ''}` : name;
     }
@@ -136,7 +142,7 @@
     tip.hidden = false;
   }
   // Clicking a visited country turns the globe to centre it and pins its label there.
-  function spinTo(hit, then) {
+  function spinTo(hit, then, pin) {
     const [lon, lat] = hit === 'dot' ? DOTS[0] : d3.geoCentroid(hit);
     const from = rotate.slice(), dLon = ((-lon - from[0] + 540) % 360) - 180, toLat = Math.max(-80, Math.min(80, -lat));
     const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700, t0 = performance.now();
@@ -146,14 +152,14 @@
       draw();
       if (k < 1) return requestAnimationFrame(tick);
       const w = canvas.clientWidth;
-      showTip({ clientX: canvas.getBoundingClientRect().left + w / 2, clientY: canvas.getBoundingClientRect().top + w / 2, pointerType: then ? 'mouse' : 'touch' });
+      showTip({ clientX: canvas.getBoundingClientRect().left + w / 2, clientY: canvas.getBoundingClientRect().top + w / 2, pointerType: then ? 'mouse' : 'touch' }, pin);
       if (then) then();
     };
     requestAnimationFrame(tick);
   }
-  function hideTip() { tip.hidden = true; asked = null; if (hover) { hover = null; draw(); } }
+  function hideTip() { tip.hidden = true; asked = null; if (hover || hoverPin) { hover = hoverPin = null; draw(); } }
   // The photo grows out of the postcard's thumbnail into the lightbox (site.js listens for album:open).
-  const openPhotos = hit => pinOf(hit).btn.dispatchEvent(new CustomEvent('album:open', { detail: { from: tip.querySelector('img') } }));
+  const openPhotos = pin => pin.btn.dispatchEvent(new CustomEvent('album:open', { detail: { from: tip.querySelector('img') } }));
 
   // Drag (mouse or touch) and arrow keys turn the globe. Hovering, or tapping without dragging, names a country.
   let start = null, moved = false;
@@ -170,9 +176,9 @@
     start = null;
     if (moved && e.pointerType !== 'mouse') return;
     const hit = pick(e);
-    const pin = !moved && pinOf(hit);
-    if (pin && (e.pointerType === 'mouse' || asked === hit)) spinTo(hit, () => openPhotos(hit));
-    else if (!moved && hit && (hit === 'dot' || VISITED.has(hit.properties.n))) spinTo(hit);
+    const pin = !moved && pinFor(hit);
+    if (pin && (e.pointerType === 'mouse' || asked === pin)) spinTo(hit, () => openPhotos(pin), pin);
+    else if (!moved && hit && (hit === 'dot' || VISITED.has(hit.properties.n))) spinTo(hit, null, pin || null);
     else showTip(e);
   });
   canvas.addEventListener('pointerleave', e => { if (!start && e.pointerType === 'mouse') hideTip(); });

@@ -295,9 +295,9 @@ const segment = (group, key, onChange) => {
 (() => {
   const btn = document.querySelector('.theme-toggle');
   if (!btn) return;
-  const root = document.documentElement, eng = document.body.classList.contains('theme-eng');
+  const root = document.documentElement;
   const osDark = matchMedia('(prefers-color-scheme: dark)');
-  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : (eng || osDark.matches);
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : osDark.matches;
   const sync = () => {
     root.classList.toggle('is-dark', isDark());
     btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
