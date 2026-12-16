@@ -803,5 +803,8 @@ html{scroll-behavior:smooth}
 .globe-tip.postcard img{width:44px;height:44px;object-fit:cover;border-radius:3px;border:2px solid #fff;transform:rotate(-4deg);flex:none}
 .globe-tip.postcard strong{display:block;font-weight:600}
 .globe-tip.postcard small{display:block;margin-top:2px;font-size:.8125rem;opacity:.85}
-.travel-albums{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:20px}
+.travel-albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 24px;margin-top:20px}
 .travel-albums .album-btn{margin-top:0}
+.travel-albums .album-stack{width:92px}
+.album-label strong{display:block;font-weight:600;color:var(--ink)}
+.travel-albums .album-label{text-align:left}
