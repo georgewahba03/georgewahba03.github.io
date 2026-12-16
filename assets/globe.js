@@ -26,6 +26,17 @@
   let rotate = [30, -25]; // starts over the Atlantic: the Americas, Europe and Egypt in view
   // One line per country, shown when a visitor clicks it, e.g. 'Egypt': 'Cairo and Alexandria, 2019'.
   const NOTES = {};
+  // Countries with a photo album: a polaroid of the first photo is pinned to the country, and clicking opens the album.
+  const pins = {};
+  for (const btn of document.querySelectorAll('.album-btn[data-album]')) {
+    const f = world.features.find(f => f.properties.n.toLowerCase() === btn.dataset.album);
+    if (!f) continue;
+    const im = new Image();
+    im.onload = () => draw();
+    im.src = btn.querySelector('img').src;
+    pins[f.properties.n] = { btn, f, im, centre: d3.geoCentroid(f), box: null };
+  }
+  let asked = null; // touch: the country whose "see the photos?" question is showing, so a second tap opens it
   let hover = null; // feature or 'dot' under the pointer
   const tip = document.createElement('p');
   tip.className = 'globe-tip';
@@ -59,11 +70,27 @@
       ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fillStyle = colors.visited; ctx.fill();
       ctx.strokeStyle = colors.edge; ctx.lineWidth = 1.5; ctx.stroke();
     }
+    const centre = projection.invert([w / 2, w / 2]);
+    for (const p of Object.values(pins)) {
+      p.box = null;
+      if (d3.geoDistance(p.centre, centre) > Math.PI / 2 - 0.12) continue; // on the far side
+      const [x, y] = projection(p.centre), s = hover === p.f ? 34 : 28, cy = y - 12 - s / 2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, cy + s / 2); ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = colors.ink; ctx.fill();
+      ctx.save(); ctx.translate(x, cy); ctx.rotate(-0.12);
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#fff'; ctx.fillRect(-s / 2 - 3, -s / 2 - 3, s + 6, s + 9);
+      ctx.shadowColor = 'transparent';
+      if (p.im.naturalWidth) ctx.drawImage(p.im, -s / 2, -s / 2, s, s);
+      ctx.restore();
+      p.box = [x - s / 2 - 4, cy - s / 2 - 4, x + s / 2 + 4, cy + s / 2 + 7];
+    }
   }
 
   // What is under the pointer: the Sint Maarten dot, a country, or nothing (sea or off the globe).
   function pick(e) {
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, w = canvas.clientWidth;
+    for (const p of Object.values(pins)) if (p.box && x >= p.box[0] && x <= p.box[2] && y >= p.box[1] && y <= p.box[3]) return p.f;
     if (Math.hypot(x - w / 2, y - w / 2) > w / 2 - 2) return null;
     for (const p of DOTS) {
       const [dx, dy] = projection(p);
@@ -78,15 +105,23 @@
     if (!hit) { tip.hidden = true; return; }
     const name = hit === 'dot' ? 'Sint Maarten' : NAMES[hit.properties.n] || hit.properties.n;
     const been = hit === 'dot' || VISITED.has(hit.properties.n);
-    tip.textContent = been ? `${name} \u00b7 visited${NOTES[name] ? ` \u00b7 ${NOTES[name]}` : ''}` : name;
+    const pin = hit !== 'dot' && pins[hit.properties.n];
     tip.classList.toggle('been', been);
+    tip.classList.toggle('postcard', !!pin);
+    if (pin) {
+      const touch = e.pointerType !== 'mouse';
+      tip.innerHTML = `<img src="${pin.im.src}" alt="" width="44" height="44"><span><strong>${name}</strong> Want to see the photos?<small>${touch ? 'Tap again to open' : 'Click to open'}</small></span>`;
+      asked = touch ? hit : null;
+    } else {
+      tip.textContent = been ? `${name} \u00b7 visited${NOTES[name] ? ` \u00b7 ${NOTES[name]}` : ''}` : name;
+    }
     const pr = tip.parentElement.getBoundingClientRect();
     tip.style.left = `${e.clientX - pr.left}px`;
     tip.style.top = `${e.clientY - pr.top}px`;
     tip.hidden = false;
   }
   // Clicking a visited country turns the globe to centre it and pins its label there.
-  function spinTo(hit) {
+  function spinTo(hit, then) {
     const [lon, lat] = hit === 'dot' ? DOTS[0] : d3.geoCentroid(hit);
     const from = rotate.slice(), dLon = ((-lon - from[0] + 540) % 360) - 180, toLat = Math.max(-80, Math.min(80, -lat));
     const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700, t0 = performance.now();
@@ -96,11 +131,14 @@
       draw();
       if (k < 1) return requestAnimationFrame(tick);
       const w = canvas.clientWidth;
-      showTip({ clientX: canvas.getBoundingClientRect().left + w / 2, clientY: canvas.getBoundingClientRect().top + w / 2 });
+      showTip({ clientX: canvas.getBoundingClientRect().left + w / 2, clientY: canvas.getBoundingClientRect().top + w / 2, pointerType: then ? 'mouse' : 'touch' });
+      if (then) then();
     };
     requestAnimationFrame(tick);
   }
-  function hideTip() { tip.hidden = true; if (hover) { hover = null; draw(); } }
+  function hideTip() { tip.hidden = true; asked = null; if (hover) { hover = null; draw(); } }
+  // The photo grows out of the postcard's thumbnail into the lightbox (site.js listens for album:open).
+  const openPhotos = hit => pins[hit.properties.n].btn.dispatchEvent(new CustomEvent('album:open', { detail: { from: tip.querySelector('img') } }));
 
   // Drag (mouse or touch) and arrow keys turn the globe. Hovering, or tapping without dragging, names a country.
   let start = null, moved = false;
@@ -117,7 +155,9 @@
     start = null;
     if (moved && e.pointerType !== 'mouse') return;
     const hit = pick(e);
-    if (!moved && hit && (hit === 'dot' || VISITED.has(hit.properties.n))) spinTo(hit);
+    const pin = !moved && hit && hit !== 'dot' && pins[hit.properties.n];
+    if (pin && (e.pointerType === 'mouse' || asked === hit)) spinTo(hit, () => openPhotos(hit));
+    else if (!moved && hit && (hit === 'dot' || VISITED.has(hit.properties.n))) spinTo(hit);
     else showTip(e);
   });
   canvas.addEventListener('pointerleave', e => { if (!start && e.pointerType === 'mouse') hideTip(); });

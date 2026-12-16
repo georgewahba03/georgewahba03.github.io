@@ -798,3 +798,10 @@ html{scroll-behavior:smooth}
 ::view-transition-old(album-photo),::view-transition-new(album-photo){height:100%;object-fit:cover;animation:none}
 @media (max-width:560px){.lb-title{display:block;margin:0 0 2px}.lb-img{max-height:calc(100dvh - 190px)}}
 @media print{.album-btn,.lightbox{display:none!important}}
+/* globe: postcard tooltip for countries with photos */
+.globe-tip.postcard{display:flex;align-items:center;gap:12px;white-space:normal;width:max-content;max-width:240px;padding:8px 14px 8px 8px;border-radius:8px;font-weight:400;line-height:1.35}
+.globe-tip.postcard img{width:44px;height:44px;object-fit:cover;border-radius:3px;border:2px solid #fff;transform:rotate(-4deg);flex:none}
+.globe-tip.postcard strong{display:block;font-weight:600}
+.globe-tip.postcard small{display:block;margin-top:2px;font-size:.8125rem;opacity:.85}
+.travel-albums{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:20px}
+.travel-albums .album-btn{margin-top:0}

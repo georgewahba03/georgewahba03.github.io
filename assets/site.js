@@ -419,13 +419,15 @@ const segment = (group, key, onChange) => {
     if (dir && !still.matches) img.animate([{ opacity: 0, transform: `translateX(${dir * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
 
-  document.querySelectorAll('.album-btn').forEach(btn => btn.addEventListener('click', () => {
+  let fromOutside = false; // opened from somewhere other than the stack (e.g. the globe): close without morphing back
+  function open(btn, from) {
     set = [...btn.querySelectorAll('img')];
     set.forEach(t => { new Image().src = t.dataset.full; });
     title.textContent = btn.dataset.title;
     dlg.classList.toggle('single', set.length < 2);
-    const first = set[0], pre = new Image();
-    pre.src = first.dataset.full;
+    fromOutside = !!from;
+    const first = from || set[0], pre = new Image();
+    pre.src = set[0].dataset.full;
     // wait for the big image so the morph has something to land on
     (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => {
       first.style.viewTransitionName = 'album-photo';
@@ -433,9 +435,14 @@ const segment = (group, key, onChange) => {
       const done = () => { img.style.viewTransitionName = ''; };
       t ? t.finished.finally(done) : done();
     });
-  }));
+  }
+  document.querySelectorAll('.album-btn').forEach(btn => {
+    btn.addEventListener('click', () => open(btn));
+    btn.addEventListener('album:open', e => open(btn, e.detail && e.detail.from));
+  });
 
   function close() {
+    if (fromOutside) return dlg.close();
     const thumb = set[i];
     img.style.viewTransitionName = 'album-photo';
     const t = vt(() => { img.style.viewTransitionName = ''; thumb.style.viewTransitionName = 'album-photo'; dlg.close(); });
