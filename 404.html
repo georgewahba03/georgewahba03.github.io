@@ -25,7 +25,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=08cc3833">
+<link rel="stylesheet" href="/assets/site.css?v=27c6451e">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;var S=sessionStorage,d=document.documentElement,h=location.pathname.replace(/\/$/,''),a=self.navigation&&navigation.activation,p,q,back=0;
 try{p=JSON.parse(S.getItem('grow'));S.removeItem('grow')}catch(_){}
@@ -40,6 +40,7 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">George Wahba</a>
+    <button class="cmdk-btn" type="button" aria-label="Search the site" aria-keyshortcuts="/" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <button class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.3 6.3 0 0 0 10.6 10.6z"/></svg></button>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
     <nav id="site-nav" class="nav" aria-label="Main">
@@ -71,15 +72,17 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
   </section>
   <div class="site-footer">
     <div class="wrap">
-      <span>Built by George Wahba<button class="keys-hint" type="button" popovertarget="keys">Keyboard shortcuts <kbd>?</kbd></button></span>
+      <span>Built by George Wahba<button class="keys-hint cmdk-open" type="button" aria-haspopup="dialog" hidden>Search the site <kbd>/</kbd></button></span>
       <nav aria-label="Footer"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/automotive">Automotive</a><a href="/hardware">Hardware</a><a href="/legal">Law</a><a href="/about">About</a></nav>
     </div>
   </div>
 </footer>
-<div id="keys" class="keys" popover>
-  <h2>Keyboard shortcuts</h2>
-  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
-</div>
-<script src="/assets/site.js?v=2417a710" defer></script>
+<dialog id="cmdk" class="cmdk" aria-label="Search the site">
+  <div class="cmdk-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Search the site" placeholder="Search pages, places, years" autocomplete="off" spellcheck="false"></div>
+  <ul id="cmdk-list" class="cmdk-list" role="listbox" aria-label="Results"></ul>
+  <p class="cmdk-empty" aria-live="polite"></p>
+  <p class="cmdk-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+</dialog>
+<script src="/assets/site.js?v=0bf59946" defer></script>
 </body>
 </html>

@@ -259,32 +259,28 @@ const segment = (group, key, onChange) => {
   if (group && journey) segment(group, 'f', f => { journey.dataset.filter = f; });
 })();
 
-// Keyboard shortcuts: H, E, L, A to move between pages, ? for the list.
+// Keyboard shortcuts: H, E, L, A to move between pages (/ or ? opens the command palette).
 (() => {
-  const keys = document.getElementById('keys');
   const go = { h: '/', e: '/engineering', l: '/legal', a: '/about' };
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
-    if (e.key === '?' && keys?.togglePopover) { e.preventDefault(); keys.togglePopover(); return; }
     const to = go[e.key.toLowerCase()];
     if (to && location.pathname.replace(/\/$/, '') !== to.replace(/\/$/, '')) location.href = to;
   });
 })();
 
 // Email buttons copy the address too (for visitors whose mail app opens nothing), then show a sealed envelope.
-(() => {
-  const status = document.querySelector('.copy-status');
+const copyEmail = a => {
+  const status = document.querySelector('.copy-status'), address = a.href.replace('mailto:', '').split('?')[0];
   if (!navigator.clipboard) return;
-  document.querySelectorAll('.mail-btn').forEach(a => a.addEventListener('click', () => {
-    const address = a.href.replace('mailto:', '').split('?')[0];
-    navigator.clipboard.writeText(address).then(() => {
-      a.classList.add('copied');
-      if (status) status.textContent = `Copied ${address} to your clipboard.`;
-      clearTimeout(a._t);
-      a._t = setTimeout(() => { a.classList.remove('copied'); if (status) status.textContent = ''; }, 2400);
-    }, () => {});
-  }));
-})();
+  navigator.clipboard.writeText(address).then(() => {
+    a.classList.add('copied');
+    if (status) status.textContent = `Copied ${address} to your clipboard.`;
+    clearTimeout(a._t);
+    a._t = setTimeout(() => { a.classList.remove('copied'); if (status) status.textContent = ''; }, 2400);
+  }, () => {});
+};
+document.querySelectorAll('.mail-btn').forEach(a => a.addEventListener('click', () => copyEmail(a)));
 
 // Light/dark toggle. Follows the device until clicked; the choice is saved. Engineering pages default to dark.
 (() => {
@@ -466,12 +462,12 @@ const segment = (group, key, onChange) => {
 
 // Remember where a link was clicked: the next page grows out of that spot, and Back shrinks it into the same spot
 // (pagereveal script in <head>).
-const growFrom = (a, x, y) => {
-  const to = new URL(a.href).pathname.replace(/\/$/, ''), home = location.pathname.replace(/\/$/, '');
+const growFrom = (href, x, y, back = true) => {
+  const to = new URL(href, location.href).pathname.replace(/\/$/, ''), home = location.pathname.replace(/\/$/, '');
   x = Math.round(x); y = Math.round(y);
   try {
     sessionStorage.setItem('grow', JSON.stringify({ x, y, to, t: Date.now() }));
-    sessionStorage.setItem('back', JSON.stringify({ x, y, to, home }));
+    if (back) sessionStorage.setItem('back', JSON.stringify({ x, y, to, home }));
   } catch {}
 };
 const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
@@ -479,7 +475,7 @@ const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.
 document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e => {
   if (!plainClick(e)) return;
   const r = a.getBoundingClientRect();
-  e.detail ? growFrom(a, e.clientX, e.clientY) : growFrom(a, r.left + r.width / 2, r.top + r.height / 2);
+  e.detail ? growFrom(a.href, e.clientX, e.clientY) : growFrom(a.href, r.left + r.width / 2, r.top + r.height / 2);
 }));
 
 // 404: click the blown fuse to fix it, then go home.
@@ -492,7 +488,7 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
     if (f.classList.contains('fixed')) return;
     f.classList.add('fixed');
     const r = f.querySelector('.fuse-glass').getBoundingClientRect();
-    growFrom(f, r.left + r.width / 2, r.top + r.height / 2);
+    growFrom(f.href, r.left + r.width / 2, r.top + r.height / 2);
     setTimeout(() => { location.href = f.href; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1000);
   });
 })();
@@ -502,8 +498,9 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
   const j = document.querySelector('.journey');
   if (!j) return;
   j.insertAdjacentHTML('afterbegin', '<svg class="j-track" aria-hidden="true"><defs><linearGradient id="j-grad" gradientUnits="userSpaceOnUse" x1="0" x2="0">'
-    + '<stop class="theme-eng" offset="0"/><stop class="theme-law" offset="1"/></linearGradient></defs><path pathLength="1" stroke="url(#j-grad)"/></svg>');
-  const path = j.querySelector('.j-track path'), grad = j.querySelector('#j-grad');
+    + '<stop class="theme-eng" offset="0"/><stop class="theme-law" offset="1"/></linearGradient></defs><path pathLength="1" stroke="url(#j-grad)"/><circle class="j-pulse" r="5"/></svg>');
+  const path = j.querySelector('.j-track path'), grad = j.querySelector('#j-grad'), pulse = j.querySelector('.j-pulse');
+  let len = 0, cross = 0;
   const draw = () => {
     const box = j.getBoundingClientRect(), rows = [...j.querySelectorAll('.j-row:not(.j-head)')];
     const lawRow = rows.find(r => r.querySelector('[data-lane="Law"]:not(:empty)'));
@@ -518,6 +515,116 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
     const bottom = rows.at(-1).getBoundingClientRect().bottom - box.top - 22;
     path.setAttribute('d', `M${ex} ${top}V${y1}C${ex} ${mid} ${lx} ${mid} ${lx} ${y2}V${bottom}`);
     grad.setAttribute('y1', y1); grad.setAttribute('y2', y2);
+    len = path.getTotalLength(); cross = mid;
+    ride();
   };
+  // The pulse sits at the tip of the line; same range as the CSS draw (cover 15% to 65%).
+  const moving = CSS.supports('animation-timeline: view()') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let queued = false;
+  const ride = () => {
+    queued = false;
+    if (!moving || !len) return;
+    const b = j.getBoundingClientRect(), cover = (innerHeight - b.top) / (innerHeight + b.height);
+    const t = Math.min(1, Math.max(0, (cover - .15) / .5)), pt = path.getPointAtLength(t * len);
+    pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y);
+    pulse.classList.toggle('on', t > 0);
+    pulse.classList.toggle('theme-law', pt.y > cross); pulse.classList.toggle('theme-eng', pt.y <= cross);
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(ride); } }, { passive: true });
   new ResizeObserver(draw).observe(j);
+})();
+
+// Phones: the chooser is a swipeable strip (Engineering | where they meet | Law). It starts on the middle,
+// and the symbol tilts toward the side coming into view.
+(() => {
+  const fork = document.querySelector('.fork'), seam = fork?.querySelector('.fork-seam');
+  if (!seam) return;
+  const phone = matchMedia('(max-width: 760px)');
+  const mid = () => seam.offsetLeft - (fork.clientWidth - seam.offsetWidth) / 2;
+  const tilt = () => fork.style.setProperty('--p', phone.matches ? Math.max(-1, Math.min(1, (fork.scrollLeft - mid()) / seam.offsetWidth)).toFixed(3) : 0);
+  const centre = () => { if (phone.matches) fork.scrollLeft = mid(); tilt(); };
+  fork.addEventListener('scroll', tilt, { passive: true });
+  phone.addEventListener('change', centre);
+  centre();
+})();
+
+// Command palette: / or Ctrl/⌘+K (or ?), or the search button in the header. Jumps to pages, sections,
+// timeline entries and photo albums; the index is built with the site (assets/search.json).
+(() => {
+  const dlg = document.getElementById('cmdk');
+  if (!dlg?.showModal) return;
+  const q = dlg.querySelector('input'), list = dlg.querySelector('.cmdk-list'), empty = dlg.querySelector('.cmdk-empty');
+  const mail = document.querySelector('.nav-cta.mail-btn');
+  const actions = [
+    { t: 'Copy email address', s: 'Action', top: 1, run: () => mail && copyEmail(mail) },
+    { t: 'Download resume (PDF)', s: 'Action', top: 1, run: () => { const a = document.createElement('a'); a.href = '/assets/George-Wahba-Resume.pdf'; a.download = ''; a.click(); } },
+    { t: 'Switch light or dark mode', s: 'Action', top: 1, k: 'theme dark light', run: () => document.querySelector('.theme-toggle')?.click() },
+    { t: 'LinkedIn', s: 'Link', h: 'https://www.linkedin.com/in/george-wahba-/' },
+  ];
+  let items = null, shown = [], at = 0;
+  const load = () => items ? Promise.resolve() : fetch('/assets/search.json').then(r => r.json())
+    .then(d => { items = d.concat(actions); }, () => { items = actions; });
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const select = n => {
+    at = n;
+    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', i === at));
+    const li = list.children[at];
+    if (li) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } else q.removeAttribute('aria-activedescendant');
+  };
+  const render = () => {
+    const v = norm(q.value.trim()), words = v.replace(/[^a-z0-9]+/g, ' ').trim().split(' ');
+    shown = !v ? items.filter(i => i.top) : items
+      .filter(i => { const hay = ' ' + norm(`${i.t} ${i.s || ''} ${i.k || ''}`).replace(/[^a-z0-9]+/g, ' '); return words.every(w => hay.includes(' ' + w)); })
+      .sort((a, b) => norm(b.t).startsWith(v) - norm(a.t).startsWith(v)).slice(0, 12);
+    list.replaceChildren(...shown.map((i, n) => {
+      const li = document.createElement('li');
+      li.id = `cmdk-${n}`; li.setAttribute('role', 'option');
+      li.innerHTML = '<span class="cmdk-t"></span><span class="cmdk-s"></span>';
+      li.firstChild.textContent = i.t; li.lastChild.textContent = i.s || '';
+      if (i.key) li.insertAdjacentHTML('beforeend', `<kbd aria-hidden="true">${i.key.toUpperCase()}</kbd>`);
+      li.addEventListener('pointermove', () => at !== n && select(n));
+      li.addEventListener('click', () => choose(n));
+      return li;
+    }));
+    empty.textContent = v && !shown.length ? `Nothing matches “${q.value.trim()}”. Try a page, a place or a year.` : '';
+    select(0);
+  };
+  const reveal = hash => {
+    const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!el) return scrollTo({ top: 0 });
+    if (el.matches('.album-btn')) { el.scrollIntoView({ block: 'center' }); el.click(); } else el.scrollIntoView();
+  };
+  const choose = n => {
+    const i = shown[n], li = list.children[n];
+    if (!i) return;
+    if (i.run) { dlg.close(); return i.run(); }
+    const u = new URL(i.h, location.href);
+    if (u.origin !== location.origin) { dlg.close(); return open(u, '_blank', 'noopener'); }
+    dlg.close();
+    if (u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) { history.replaceState(null, '', u.hash || u.pathname); return reveal(u.hash); }
+    const r = li.getBoundingClientRect();
+    growFrom(u.href, r.left + 40, r.top + r.height / 2, false);
+    location.href = u.href;
+  };
+  const show = () => {
+    if (dlg.open) return;
+    q.value = ''; dlg.showModal(); q.focus();
+    load().then(render);
+  };
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', e => {
+    const n = list.children.length;
+    if (e.key === 'ArrowDown' && n) { e.preventDefault(); select((at + 1) % n); }
+    else if (e.key === 'ArrowUp' && n) { e.preventDefault(); select((at - 1 + n) % n); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(at); }
+  });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.open ? dlg.close() : show(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '/' || e.key === '?') { e.preventDefault(); show(); }
+  });
+  document.querySelectorAll('.cmdk-btn, .cmdk-open').forEach(b => { b.hidden = false; b.addEventListener('click', show); });
+  // links like /about#album-italy (from the palette) open the album on arrival
+  if (location.hash.startsWith('#album-')) addEventListener('load', () => reveal(location.hash));
 })();
