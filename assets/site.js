@@ -469,18 +469,6 @@ const segment = (group, key, onChange) => {
   });
 })();
 
-/* home fork: lean toward the last side pointed at or focused, and hold it while the pointer crosses the seam,
-   so the seam (and its link) doesn't slide out from under the cursor */
-(() => {
-  const fork = document.querySelector('.fork');
-  if (!fork) return;
-  const lean = e => { const side = e.target.closest('.fork-side'); if (side) fork.dataset.lean = side.classList.contains('theme-eng') ? 'eng' : 'law'; };
-  fork.addEventListener('pointerover', lean);
-  fork.addEventListener('focusin', lean);
-  fork.addEventListener('pointerleave', () => { if (!fork.contains(document.activeElement)) delete fork.dataset.lean; });
-  fork.addEventListener('focusout', e => { if (!fork.contains(e.relatedTarget) && !fork.matches(':hover')) delete fork.dataset.lean; });
-})();
-
 // Home chooser: remember where the click landed so the next page grows out of it (pagereveal script in <head>).
 document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
