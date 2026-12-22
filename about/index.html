@@ -32,7 +32,7 @@ if(!p||p.to!==h||Date.now()-p.t>5000){p=0;try{q=JSON.parse(S.getItem('back'))}ca
 if(q&&a&&a.navigationType==='traverse'&&a.from&&q.home===h&&new URL(a.from.url).pathname.replace(/\/$/,'')===q.to){p=q;back=1}}
 if(!p)return;var r=Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)),c=' at '+p.x+'px '+p.y+'px)',k=['circle(0px'+c,'circle('+r+'px'+c];
 if(back){k.reverse();d.classList.add('vt-back');v.finished.finally(function(){d.classList.remove('vt-back')})}
-v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:back?'::view-transition-old(root)':'::view-transition-new(root)'})})});</script>
+v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards',pseudoElement:back?'::view-transition-old(root)':'::view-transition-new(root)'})})});</script>
 </head>
 <body class="theme-about">
 <a class="skip" href="#main">Skip to content</a>
