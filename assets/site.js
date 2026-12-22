@@ -468,3 +468,15 @@ const segment = (group, key, onChange) => {
     if (Math.abs(dx) > 50) swiped = true, show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
 })();
+
+/* home fork: lean toward the last side pointed at or focused, and hold it while the pointer crosses the seam,
+   so the seam (and its link) doesn't slide out from under the cursor */
+(() => {
+  const fork = document.querySelector('.fork');
+  if (!fork) return;
+  const lean = e => { const side = e.target.closest('.fork-side'); if (side) fork.dataset.lean = side.classList.contains('theme-eng') ? 'eng' : 'law'; };
+  fork.addEventListener('pointerover', lean);
+  fork.addEventListener('focusin', lean);
+  fork.addEventListener('pointerleave', () => { if (!fork.contains(document.activeElement)) delete fork.dataset.lean; });
+  fork.addEventListener('focusout', e => { if (!fork.contains(e.relatedTarget) && !fork.matches(':hover')) delete fork.dataset.lean; });
+})();
