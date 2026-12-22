@@ -25,13 +25,18 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3678befa">
+<link rel="stylesheet" href="/assets/site.css?v=08cc3833">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
-addEventListener('pagereveal',function(e){var v=e.viewTransition,p;try{p=JSON.parse(sessionStorage.getItem('grow'));sessionStorage.removeItem('grow')}catch(_){}
-if(!v||!p||p.to!==location.pathname.replace(/\/$/,'')||Date.now()-p.t>5000)return;var r=Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)),c=' at '+p.x+'px '+p.y+'px)';
-v.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px'+c,'circle('+r+'px'+c]},{duration:1400,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'})})});</script>
+addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;var S=sessionStorage,d=document.documentElement,h=location.pathname.replace(/\/$/,''),a=self.navigation&&navigation.activation,p,q,back=0;
+try{p=JSON.parse(S.getItem('grow'));S.removeItem('grow')}catch(_){}
+if(!p||p.to!==h||Date.now()-p.t>5000){p=0;try{q=JSON.parse(S.getItem('back'))}catch(_){}
+if(q&&a&&a.navigationType==='traverse'&&a.from&&q.home===h&&new URL(a.from.url).pathname.replace(/\/$/,'')===q.to){p=q;back=1}}
+if(!p)return;var r=Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)),c=' at '+p.x+'px '+p.y+'px)',k=['circle(0px'+c,'circle('+r+'px'+c];
+if(back){k.reverse();d.classList.add('vt-back');v.finished.finally(function(){d.classList.remove('vt-back')})}
+v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:back?'::view-transition-old(root)':'::view-transition-new(root)'})})});</script>
 </head>
 <body class="theme-eng">
+<div class="read-prog" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -39,7 +44,7 @@ v.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px'
     <button class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.3 6.3 0 0 0 10.6 10.6z"/></svg></button>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
     <nav id="site-nav" class="nav" aria-label="Main">
-      <a href="/engineering" aria-current="true">Engineering</a><a href="/legal">Law</a><a href="/about">About</a><a class="nav-cta" href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#103;&#101;&#111;&#114;&#103;&#101;&#119;&#97;&#104;&#98;&#97;&#50;&#48;&#50;&#54;&#64;&#111;&#115;&#103;&#111;&#111;&#100;&#101;&#46;&#121;&#111;&#114;&#107;&#117;&#46;&#99;&#97;">Email George</a>
+      <a href="/engineering" aria-current="true">Engineering</a><a href="/legal">Law</a><a href="/about">About</a><a class="nav-cta mail-btn" href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#103;&#101;&#111;&#114;&#103;&#101;&#119;&#97;&#104;&#98;&#97;&#50;&#48;&#50;&#54;&#64;&#111;&#115;&#103;&#111;&#111;&#100;&#101;&#46;&#121;&#111;&#114;&#107;&#117;&#46;&#99;&#97;"><span class="mb-a">Email George</span><span class="mb-b" aria-hidden="true"><svg class="env" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><path class="env-flap" d="M3.5 5.5 10 10.5l6.5-5" pathLength="1"/></svg>Copied</span></a>
     </nav>
   </div>
 </header>
@@ -159,7 +164,7 @@ v.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px'
   <section class="contact wrap" aria-labelledby="contact-h">
     <h2 id="contact-h">Get in touch</h2>
     <p>I'm open to FPGA design work. Questions and hellos are welcome too.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#103;&#101;&#111;&#114;&#103;&#101;&#119;&#97;&#104;&#98;&#97;&#50;&#48;&#50;&#54;&#64;&#111;&#115;&#103;&#111;&#111;&#100;&#101;&#46;&#121;&#111;&#114;&#107;&#117;&#46;&#99;&#97;">Email George <svg class="arr" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="btn btn-ghost copy-email" type="button" hidden>Copy email</button><a class="btn btn-ghost" href="https://www.linkedin.com/in/george-wahba-/" rel="me">LinkedIn</a></div>
+    <div class="btn-row"><a class="btn btn-primary mail-btn" href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#103;&#101;&#111;&#114;&#103;&#101;&#119;&#97;&#104;&#98;&#97;&#50;&#48;&#50;&#54;&#64;&#111;&#115;&#103;&#111;&#111;&#100;&#101;&#46;&#121;&#111;&#114;&#107;&#117;&#46;&#99;&#97;"><span class="mb-a">Email George <svg class="arr" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span><span class="mb-b" aria-hidden="true"><svg class="env" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><path class="env-flap" d="M3.5 5.5 10 10.5l6.5-5" pathLength="1"/></svg>Copied</span></a><a class="btn btn-ghost" href="https://www.linkedin.com/in/george-wahba-/" rel="me">LinkedIn</a></div>
     <p class="copy-status" role="status" aria-live="polite"></p>
     <p class="local-time" hidden></p>
     <p class="print-only">&#103;&#101;&#111;&#114;&#103;&#101;&#119;&#97;&#104;&#98;&#97;&#50;&#48;&#50;&#54;&#64;&#111;&#115;&#103;&#111;&#111;&#100;&#101;&#46;&#121;&#111;&#114;&#107;&#117;&#46;&#99;&#97; &middot; linkedin.com/in/george-wahba-</p>
@@ -175,6 +180,6 @@ v.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px'
   <h2>Keyboard shortcuts</h2>
   <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>E</kbd></dt><dd>Engineering</dd></div><div><dt><kbd>L</kbd></dt><dd>Law</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
 </div>
-<script src="/assets/site.js?v=8a36466a" defer></script>
+<script src="/assets/site.js?v=2417a710" defer></script>
 </body>
 </html>

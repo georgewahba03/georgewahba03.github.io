@@ -271,24 +271,19 @@ const segment = (group, key, onChange) => {
   });
 })();
 
-// Copy email: for visitors whose mail button opens nothing (webmail users). Shown only where the clipboard API exists.
+// Email buttons copy the address too (for visitors whose mail app opens nothing), then show a sealed envelope.
 (() => {
-  const btn = document.querySelector('.copy-email'), mail = document.querySelector('.contact a[href^="mailto:"]');
   const status = document.querySelector('.copy-status');
-  if (!btn || !mail || !navigator.clipboard) return;
-  const address = mail.href.replace('mailto:', '');
-  btn.hidden = false;
-  btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(address);
-      btn.textContent = 'Copied';
-      status.textContent = `Copied ${address} to your clipboard.`;
-    } catch {
-      status.textContent = `Couldn't copy automatically. The address is ${address}.`;
-    }
-    clearTimeout(btn._t);
-    btn._t = setTimeout(() => { btn.textContent = 'Copy email'; status.textContent = ''; }, 2500);
-  });
+  if (!navigator.clipboard) return;
+  document.querySelectorAll('.mail-btn').forEach(a => a.addEventListener('click', () => {
+    const address = a.href.replace('mailto:', '').split('?')[0];
+    navigator.clipboard.writeText(address).then(() => {
+      a.classList.add('copied');
+      if (status) status.textContent = `Copied ${address} to your clipboard.`;
+      clearTimeout(a._t);
+      a._t = setTimeout(() => { a.classList.remove('copied'); if (status) status.textContent = ''; }, 2400);
+    }, () => {});
+  }));
 })();
 
 // Light/dark toggle. Follows the device until clicked; the choice is saved. Engineering pages default to dark.
@@ -469,9 +464,60 @@ const segment = (group, key, onChange) => {
   });
 })();
 
-// Home chooser: remember where the click landed so the next page grows out of it (pagereveal script in <head>).
+// Remember where a link was clicked: the next page grows out of that spot, and Back shrinks it into the same spot
+// (pagereveal script in <head>).
+const growFrom = (a, x, y) => {
+  const to = new URL(a.href).pathname.replace(/\/$/, ''), home = location.pathname.replace(/\/$/, '');
+  x = Math.round(x); y = Math.round(y);
+  try {
+    sessionStorage.setItem('grow', JSON.stringify({ x, y, to, t: Date.now() }));
+    sessionStorage.setItem('back', JSON.stringify({ x, y, to, home }));
+  } catch {}
+};
+const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
 document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e => {
-  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const r = a.getBoundingClientRect(), k = e.detail ? e : { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
-  try { sessionStorage.setItem('grow', JSON.stringify({ x: Math.round(k.clientX), y: Math.round(k.clientY), to: new URL(a.href).pathname.replace(/\/$/, ''), t: Date.now() })); } catch {}
+  if (!plainClick(e)) return;
+  const r = a.getBoundingClientRect();
+  e.detail ? growFrom(a, e.clientX, e.clientY) : growFrom(a, r.left + r.width / 2, r.top + r.height / 2);
 }));
+
+// 404: click the blown fuse to fix it, then go home.
+(() => {
+  const f = document.querySelector('.fuse');
+  if (!f) return;
+  f.addEventListener('click', e => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    if (f.classList.contains('fixed')) return;
+    f.classList.add('fixed');
+    const r = f.querySelector('.fuse-glass').getBoundingClientRect();
+    growFrom(f, r.left + r.width / 2, r.top + r.height / 2);
+    setTimeout(() => { location.href = f.href; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1000);
+  });
+})();
+
+// Timeline: one line runs down the Engineering lane and crosses to the Law lane where the law work starts.
+(() => {
+  const j = document.querySelector('.journey');
+  if (!j) return;
+  j.insertAdjacentHTML('afterbegin', '<svg class="j-track" aria-hidden="true"><defs><linearGradient id="j-grad" gradientUnits="userSpaceOnUse" x1="0" x2="0">'
+    + '<stop class="theme-eng" offset="0"/><stop class="theme-law" offset="1"/></linearGradient></defs><path pathLength="1" stroke="url(#j-grad)"/></svg>');
+  const path = j.querySelector('.j-track path'), grad = j.querySelector('#j-grad');
+  const draw = () => {
+    const box = j.getBoundingClientRect(), rows = [...j.querySelectorAll('.j-row:not(.j-head)')];
+    const lawRow = rows.find(r => r.querySelector('[data-lane="Law"]:not(:empty)'));
+    if (!rows.length || !lawRow) return;
+    const eng = rows[0].querySelector('[data-lane="Engineering"]').getBoundingClientRect();
+    const law = lawRow.querySelector('[data-lane="Law"]').getBoundingClientRect();
+    const half = parseFloat(getComputedStyle(rows[0]).columnGap) / 2;
+    const ex = eng.left - box.left - half, lx = law.left - box.left - half;
+    // cross in the padding between the last engineering-only row and the first row with law work
+    const edge = lawRow.getBoundingClientRect().top - box.top, top = eng.top - box.top + 6;
+    const y1 = Math.max(top, edge - 16), y2 = edge + 16, mid = edge;
+    const bottom = rows.at(-1).getBoundingClientRect().bottom - box.top - 22;
+    path.setAttribute('d', `M${ex} ${top}V${y1}C${ex} ${mid} ${lx} ${mid} ${lx} ${y2}V${bottom}`);
+    grad.setAttribute('y1', y1); grad.setAttribute('y2', y2);
+  };
+  new ResizeObserver(draw).observe(j);
+})();
