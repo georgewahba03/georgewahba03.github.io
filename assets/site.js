@@ -480,3 +480,10 @@ const segment = (group, key, onChange) => {
   fork.addEventListener('pointerleave', () => { if (!fork.contains(document.activeElement)) delete fork.dataset.lean; });
   fork.addEventListener('focusout', e => { if (!fork.contains(e.relatedTarget) && !fork.matches(':hover')) delete fork.dataset.lean; });
 })();
+
+// Home chooser: remember where the click landed so the next page grows out of it (pagereveal script in <head>).
+document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const r = a.getBoundingClientRect(), k = e.detail ? e : { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  try { sessionStorage.setItem('grow', JSON.stringify({ x: Math.round(k.clientX), y: Math.round(k.clientY), to: new URL(a.href).pathname.replace(/\/$/, ''), t: Date.now() })); } catch {}
+}));
