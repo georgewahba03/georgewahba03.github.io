@@ -685,7 +685,7 @@ html{scroll-behavior:smooth}
   :root,.theme-eng,.theme-law,.theme-about{--paper:#fff;--tint:#fff;--ink:#000;--ink-2:#333;--line:#bbb;--accent:#000;--night:#fff;--on-night:#000;--on-night-2:#333}
   @page{margin:16mm 14mm}
   body{background:#fff!important;color:#000;font-size:11pt;background-image:none!important}
-  .site-header,.menu-btn,.skip,.crumbs,.page-index,.next-page,.btn-row,.copy-status,.site-footer,.cmdk,.cmdk-btn,.spotlight,
+  .site-header,.menu-btn,.skip,.crumbs,.page-index,.next-page,.btn-row,.copy-status,.site-footer,.cmdk,.cmdk-btn,.resume-view,.spotlight,
   .demo,.datapath,#torque,#uart,.dp-scroll,.travel canvas,.globe,.clip,video,.j-filter,.covers .cover-icon,.music-credit{display:none!important}
   .band,.theme-law .page-head,.theme-about .page-head{background:none!important;box-shadow:none!important;clip-path:none!important;color:#000!important}
   .band .contact h2{font-size:14pt}
@@ -944,3 +944,17 @@ html.vt-back::view-transition-old(root){z-index:1}
 .j-pulse.on{opacity:1}
 
 .site-header .brand{white-space:nowrap}
+
+/* ---------- Resume quick view ---------- */
+.resume-view{width:min(900px,calc(100vw - 24px));height:calc(100dvh - 32px);max-width:none;max-height:none;margin:16px auto;padding:0;border:0;border-radius:calc(var(--radius) + 4px);background:var(--tint);color:var(--ink);box-shadow:0 30px 70px -24px rgb(0 0 0 / .5);overflow:hidden}
+.resume-view[open]{display:flex;flex-direction:column;animation:cmdkIn .25s var(--ease)}
+.resume-view::backdrop{background:rgb(0 0 0 / .55)}
+.rv-bar{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+.rv-bar h2{margin-right:auto;font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:0}
+.rv-btn{min-height:44px;padding:0 16px;font-size:.9375rem}
+.rv-close{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}
+.rv-close:hover{border-color:var(--ink);color:var(--accent)}
+.rv-page{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,32px)}
+.rv-page img{display:block;width:100%;max-width:820px;height:auto;margin:0 auto;background:#fff;border-radius:3px;box-shadow:0 2px 6px rgb(0 0 0 / .12),0 18px 40px -18px rgb(0 0 0 / .35)}
+@media (max-width:520px){.rv-bar{padding-left:14px}.rv-btn{padding:0 12px}.rv-bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rv-bar .btn-ghost{margin-right:auto}}
+@media (prefers-reduced-motion:reduce){.resume-view[open]{animation:none}}

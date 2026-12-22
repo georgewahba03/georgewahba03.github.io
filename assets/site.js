@@ -557,7 +557,8 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
   const mail = document.querySelector('.nav-cta.mail-btn');
   const actions = [
     { t: 'Copy email address', s: 'Action', top: 1, run: () => mail && copyEmail(mail) },
-    { t: 'Download resume (PDF)', s: 'Action', top: 1, run: () => { const a = document.createElement('a'); a.href = '/assets/George-Wahba-Resume.pdf'; a.download = ''; a.click(); } },
+    { t: 'View resume', s: 'Action', top: 1, k: 'cv', run: () => showResume() },
+    { t: 'Download resume (PDF)', s: 'Action', k: 'cv', run: () => { const a = document.createElement('a'); a.href = '/assets/George-Wahba-Resume.pdf'; a.download = ''; a.click(); } },
     { t: 'Switch light or dark mode', s: 'Action', top: 1, k: 'theme dark light', run: () => document.querySelector('.theme-toggle')?.click() },
     { t: 'LinkedIn', s: 'Link', h: 'https://www.linkedin.com/in/george-wahba-/' },
   ];
@@ -628,3 +629,17 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
   // links like /about#album-italy (from the palette) open the album on arrival
   if (location.hash.startsWith('#album-')) addEventListener('load', () => reveal(location.hash));
 })();
+
+// Resume quick view: .resume-open links show the resume in a dialog (without JS they just open the PDF).
+const resumeView = document.getElementById('resume-view');
+const showResume = () => { if (!resumeView?.showModal) return false; resumeView.showModal(); return true; };
+if (resumeView) {
+  const img = resumeView.querySelector('img');
+  document.querySelectorAll('.resume-open').forEach(a => {
+    a.addEventListener('click', e => { if (plainClick(e) && showResume()) e.preventDefault(); });
+    // start loading the page image as soon as someone heads for the link
+    ['pointerenter', 'focus', 'touchstart'].forEach(t => a.addEventListener(t, () => { img.loading = 'eager'; }, { once: true, passive: true }));
+  });
+  resumeView.querySelector('.rv-close').addEventListener('click', () => resumeView.close());
+  resumeView.addEventListener('click', e => { if (e.target === resumeView) resumeView.close(); });
+}
