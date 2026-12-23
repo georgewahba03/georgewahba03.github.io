@@ -970,7 +970,7 @@ html,body{overflow-x:clip}
 .diagram > ul{padding-left:16px}
 :is(.track,.fork-side) .t-meta{display:flex;flex-wrap:wrap;gap:4px 0}
 @media (max-width:760px){.fork-side.theme-eng .t-meta{justify-content:flex-start}}
-/* ---------- Hairline figures in the page heads (Hardware: package, Law: casebook) ---------- */
+/* ---------- Hairline figures in the page heads (Hardware: package, Law: agreement) ---------- */
 .hl-fig{display:none;position:relative}
 .js .hl-fig{display:block}
 .hl-fig [data-hairline]{width:100%;cursor:crosshair}
