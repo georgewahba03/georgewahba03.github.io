@@ -878,17 +878,6 @@ html{scroll-behavior:smooth}
 /* ---------- Back button: the page shrinks into the spot it grew from (pagereveal script in <head>) ---------- */
 html.vt-back::view-transition-old(root){z-index:1}
 
-/* ---------- Reading progress: a ribbon bookmark on Law pages, a circuit trace on Engineering pages ---------- */
-.read-prog{display:none}
-@supports (animation-timeline:scroll()){
-  .read-prog{display:block;position:fixed;top:0;bottom:0;z-index:90;width:12px;overflow:hidden;pointer-events:none}
-  .theme-law .read-prog{right:clamp(4px,1.4vw,20px)}
-  .theme-eng .read-prog{left:clamp(4px,1.4vw,20px)}
-  .read-prog::before{content:"";position:absolute;inset:0;transform:translateY(-100%);animation:readProg linear both;animation-timeline:scroll(root)}
-  .theme-law .read-prog::before{background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%)}
-  .theme-eng .read-prog::before{background:linear-gradient(var(--accent) 0 0) 50% 0/2px calc(100% - 10px) no-repeat,radial-gradient(circle,transparent 2.5px,var(--accent) 3px 4.5px,transparent 5px) 50% 100%/12px 12px no-repeat}
-}
-@keyframes readProg{to{transform:none}}
 
 /* ---------- Timeline: years in their track's type; one line crosses from the Engineering lane to Law ---------- */
 .j-year[class*=theme-]{background:none;color:var(--accent)}
@@ -914,7 +903,7 @@ html.vt-back::view-transition-old(root){z-index:1}
 .env-flap{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s var(--ease) .2s}
 .mail-btn.copied .env-flap{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){.mail-btn :is(.mb-a,.mb-b),.env-flap{transition:none}}
-@media print{.read-prog,.j-track,.mail-btn .mb-b{display:none!important}}
+@media print{.j-track,.mail-btn .mb-b{display:none!important}}
 
 /* ---------- Command palette: / or Ctrl/⌘+K, or the search button in the header ---------- */
 .cmdk{margin:min(14vh,120px) auto auto;width:min(600px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 48px));padding:0;border:1px solid var(--line);border-radius:calc(var(--radius) + 4px);background:var(--paper);color:var(--ink);box-shadow:0 30px 70px -24px rgb(0 0 0 / .5);overflow:hidden}
@@ -939,10 +928,6 @@ html.vt-back::view-transition-old(root){z-index:1}
 @keyframes cmdkIn{from{opacity:0;transform:translateY(-8px) scale(.985)}}
 @media (prefers-reduced-motion:reduce){.cmdk[open]{animation:none}}
 
-/* Timeline pulse: rides the line as it draws, in each track's colour */
-.journey{--page-paper:var(--paper)}
-.j-pulse{fill:var(--accent);stroke:var(--page-paper);stroke-width:3;opacity:0;transition:opacity .3s,fill .4s}
-.j-pulse.on{opacity:1}
 
 .site-header .brand{white-space:nowrap}
 

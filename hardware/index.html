@@ -25,7 +25,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=b7c859e0">
+<link rel="stylesheet" href="/assets/site.css?v=f222464c">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;var S=sessionStorage,d=document.documentElement,h=location.pathname.replace(/\/$/,''),a=self.navigation&&navigation.activation,p,q,back=0;
 try{p=JSON.parse(S.getItem('grow'));S.removeItem('grow')}catch(_){}
@@ -34,9 +34,9 @@ if(q&&a&&a.navigationType==='traverse'&&a.from&&q.home===h&&new URL(a.from.url).
 if(!p)return;var r=Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)),c=' at '+p.x+'px '+p.y+'px)',k=['circle(0px'+c,'circle('+r+'px'+c];
 if(back){k.reverse();d.classList.add('vt-back');v.finished.finally(function(){d.classList.remove('vt-back')})}
 v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards',pseudoElement:back?'::view-transition-old(root)':'::view-transition-new(root)'})})});</script>
+<script data-goatcounter="https://georgewahba.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="theme-eng">
-<div class="read-prog" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -188,7 +188,7 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
   <p class="cmdk-empty" aria-live="polite"></p>
   <p class="cmdk-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
 </dialog>
-<script src="/assets/site.js?v=a3cf900a" defer></script>
+<script src="/assets/site.js?v=d40c8daa" defer></script>
 <script src="/assets/hairline/kernel.js" defer></script>
 <script src="/assets/hairline/mount.js" defer></script>
 <script src="/assets/hairline/package.js" defer></script>

@@ -497,9 +497,8 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
   const j = document.querySelector('.journey');
   if (!j) return;
   j.insertAdjacentHTML('afterbegin', '<svg class="j-track" aria-hidden="true"><defs><linearGradient id="j-grad" gradientUnits="userSpaceOnUse" x1="0" x2="0">'
-    + '<stop class="theme-eng" offset="0"/><stop class="theme-law" offset="1"/></linearGradient></defs><path pathLength="1" stroke="url(#j-grad)"/><circle class="j-pulse" r="5"/></svg>');
-  const path = j.querySelector('.j-track path'), grad = j.querySelector('#j-grad'), pulse = j.querySelector('.j-pulse');
-  let len = 0, cross = 0;
+    + '<stop class="theme-eng" offset="0"/><stop class="theme-law" offset="1"/></linearGradient></defs><path pathLength="1" stroke="url(#j-grad)"/></svg>');
+  const path = j.querySelector('.j-track path'), grad = j.querySelector('#j-grad');
   const draw = () => {
     const box = j.getBoundingClientRect(), rows = [...j.querySelectorAll('.j-row:not(.j-head)')];
     const lawRow = rows.find(r => r.querySelector('[data-lane="Law"]:not(:empty)'));
@@ -514,22 +513,7 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
     const bottom = rows.at(-1).getBoundingClientRect().bottom - box.top - 22;
     path.setAttribute('d', `M${ex} ${top}V${y1}C${ex} ${mid} ${lx} ${mid} ${lx} ${y2}V${bottom}`);
     grad.setAttribute('y1', y1); grad.setAttribute('y2', y2);
-    len = path.getTotalLength(); cross = mid;
-    ride();
   };
-  // The pulse sits at the tip of the line; same range as the CSS draw (cover 15% to 65%).
-  const moving = CSS.supports('animation-timeline: view()') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let queued = false;
-  const ride = () => {
-    queued = false;
-    if (!moving || !len) return;
-    const b = j.getBoundingClientRect(), cover = (innerHeight - b.top) / (innerHeight + b.height);
-    const t = Math.min(1, Math.max(0, (cover - .15) / .5)), pt = path.getPointAtLength(t * len);
-    pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y);
-    pulse.classList.toggle('on', t > 0);
-    pulse.classList.toggle('theme-law', pt.y > cross); pulse.classList.toggle('theme-eng', pt.y <= cross);
-  };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(ride); } }, { passive: true });
   new ResizeObserver(draw).observe(j);
 })();
 
