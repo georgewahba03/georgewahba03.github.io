@@ -162,8 +162,7 @@ const segment = (group, key, onChange) => {
     for (const axle of ['front', 'rear']) {
       const v = s[axle], m = meter(axle), bar = m.querySelector('i');
       const off = axle === 'front' && mode === 'rwd';
-      bar.style.left = v < 0 ? `${50 + v * 50}%` : '50%';
-      bar.style.width = `${Math.abs(v) * 50}%`;
+      bar.style.transform = `scaleX(${v})`;
       bar.classList.toggle('regen', v < 0);
       m.querySelector('output').textContent = off ? 'None' : Math.abs(v) < 0.005 ? '0%' : `${v < 0 ? 'Regen ' : ''}${pct(v)}`;
       ev.querySelectorAll(`.ev-wheel[data-axle="${axle}"]`).forEach(w => {
@@ -643,3 +642,6 @@ if (resumeView) {
   resumeView.querySelector('.rv-close').addEventListener('click', () => resumeView.close());
   resumeView.addEventListener('click', e => { if (e.target === resumeView) resumeView.close(); });
 }
+
+// Print everything: open the disclosures (project details, job bullets) before the print dialog lays out the page.
+addEventListener('beforeprint', () => document.querySelectorAll('details.diagram').forEach(d => { d.open = true; }));
