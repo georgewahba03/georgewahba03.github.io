@@ -475,12 +475,6 @@ const growFrom = (href, x, y, back = true) => {
 };
 const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
-document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e => {
-  if (!plainClick(e)) return;
-  const r = a.getBoundingClientRect();
-  e.detail ? growFrom(a.href, e.clientX, e.clientY) : growFrom(a.href, r.left + r.width / 2, r.top + r.height / 2);
-}));
-
 // 404: click the blown fuse to fix it, then go home.
 (() => {
   const f = document.querySelector('.fuse');
@@ -521,18 +515,76 @@ document.querySelectorAll('.fork a').forEach(a => a.addEventListener('click', e 
   new ResizeObserver(draw).observe(j);
 })();
 
-// Phones: the chooser is a swipeable strip (Engineering | where they meet | Law). It starts on the middle,
-// and the symbol tilts toward the side coming into view.
+// Home chooser: the sheet folds open (with the scroll on a laptop, by itself on a phone), the two buildings draw
+// themselves outward from the shared door, and walking in opens that door and grows the next page out of it.
 (() => {
-  const fork = document.querySelector('.fork'), seam = fork?.querySelector('.fork-seam');
-  if (!seam) return;
-  const phone = matchMedia('(max-width: 760px)');
-  const mid = () => seam.offsetLeft - (fork.clientWidth - seam.offsetWidth) / 2;
-  const tilt = () => fork.style.setProperty('--p', phone.matches ? Math.max(-1, Math.min(1, (fork.scrollLeft - mid()) / seam.offsetWidth)).toFixed(3) : 0);
-  const centre = () => { if (phone.matches) fork.scrollLeft = mid(); tilt(); };
-  fork.addEventListener('scroll', tilt, { passive: true });
-  phone.addEventListener('change', centre);
-  centre();
+  const split = document.querySelector('.chooser');
+  if (!split) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), roomy = matchMedia('(min-width: 761px) and (min-height: 760px)');
+  const stage = split.querySelector('.split-stage');
+  let mode = '', raf = 0, io;
+  const reveal = () => { split.classList.add('open'); split.classList.add('drawn'); };
+  const onScroll = () => {
+    raf = 0;
+    const top = parseFloat(getComputedStyle(stage).top) || 0, r = split.getBoundingClientRect();
+    const run = Math.max(1, split.offsetHeight - stage.offsetHeight - 40);
+    const o = Math.min(1, Math.max(0, (top - r.top) / (run * .6)));
+    split.style.setProperty('--o', o.toFixed(3));
+    if (o > .3) split.classList.add('drawn');
+    split.classList.toggle('open', o >= .99);
+  };
+  const tick = () => { if (!raf) raf = requestAnimationFrame(onScroll); };
+  // Pinned, the whole stage has to fit on screen: size the façade from what is left after the heading and captions.
+  const facade = split.querySelector('.facade');
+  const fit = () => {
+    if (mode !== 'scroll') return split.style.removeProperty('--stage-w');
+    let w = 0;
+    for (let i = 0; i < 2; i++) {   // the captions rewrap at the new width, so measure twice
+      const top = parseFloat(getComputedStyle(stage).top) || 0, rest = stage.offsetHeight - facade.offsetHeight;
+      w = (innerHeight - top - rest - 24) * 1200 / 520;
+      split.style.setProperty('--stage-w', Math.max(560, w) + 'px');
+    }
+    return w;
+  };
+
+  const setMode = () => {
+    let next = still.matches ? 'none' : roomy.matches ? 'scroll' : 'view';
+    if (next === 'scroll') {   // pinned only when the whole stage fits on screen at a readable size
+      const was = mode; mode = split.dataset.fold = 'scroll';
+      if (fit() < 760) next = 'view';
+      mode = was; split.dataset.fold = was;
+    }
+    if (next === mode) return fit();
+    mode = next; split.dataset.fold = mode;
+    removeEventListener('scroll', tick); io?.disconnect();
+    split.style.removeProperty('--o'); fit();
+    if (mode === 'none') return reveal();
+    if (split.classList.contains('open') && mode === 'view') return;
+    if (mode === 'scroll') { split.classList.remove('open'); fit(); addEventListener('scroll', tick, { passive: true }); onScroll(); return; }
+    io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect(); split.classList.add('open');
+      setTimeout(() => split.classList.add('drawn'), 150);
+    }, { threshold: .3 });
+    io.observe(split.querySelector('.facade'));
+  };
+  setMode();
+  still.addEventListener('change', setMode); roomy.addEventListener('change', setMode);
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { setMode(); if (mode === 'scroll') tick(); }, 150); });
+
+  // Walking in: that side's door swings open, then the next page grows out of the doorway.
+  split.querySelectorAll('.door-link, .cap').forEach(a => a.addEventListener('click', e => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    const side = a.matches('.door-e, .cap-e') ? 'e' : 'l';
+    reveal();
+    split.classList.add('enter-' + side);
+    const r = split.querySelector('.leaf-' + side).getBoundingClientRect();
+    growFrom(a.href, r.left + r.width / 2, r.top + r.height / 2);
+    setTimeout(() => { location.href = a.href; }, still.matches ? 0 : 480);
+  }));
+  // coming Back from the bfcache: the door stands open, so close it again
+  addEventListener('pageshow', e => { if (e.persisted) split.classList.remove('enter-e', 'enter-l'); });
 })();
 
 // Command palette: / or Ctrl/⌘+K (or ?), or the search button in the header. Jumps to pages, sections,

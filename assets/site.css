@@ -813,68 +813,6 @@ html{scroll-behavior:smooth}
 .travel-albums .album-label{text-align:left}
 .globe-credit{margin-top:20px;font-size:.8125rem}
 
-/* ---------- Home: Engineering | Law fork ---------- */
-.fork-hint{display:none}
-.fork{position:relative;display:grid;grid-template-columns:1fr 8.5rem 1fr;margin-bottom:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.fork-side{--pad:clamp(24px,3vw,40px);display:flex;min-width:0;min-height:clamp(300px,32vw,380px);padding:var(--pad);background-color:var(--paper);color:var(--ink);text-decoration:none;transition:opacity .4s}
-.fork-side.theme-eng{justify-content:flex-end;text-align:right}
-.fork:has(>.theme-eng:is(:hover,:focus-visible)) .theme-law.fork-side,.fork:has(>.theme-law:is(:hover,:focus-visible)) .theme-eng.fork-side{opacity:.82}
-/* fixed text width so the copy doesn't rewrap while the seam slides */
-.fork-in{display:flex;flex-direction:column;width:min(19rem,100%)}
-.fork-side.theme-eng .fork-in{align-items:flex-end}
-.fork-side .t-name{font-size:var(--step-0);font-weight:600;color:var(--ink-2)}
-.fork-side .t-title{margin-top:auto;padding-top:clamp(40px,6vw,72px);font-family:var(--serif);font-size:var(--step-3);line-height:1.05;letter-spacing:-.025em}
-.fork-side.theme-law .t-title{font-variation-settings:'opsz' 96,'SOFT' 30}
-.fork-side .t-desc{margin-top:12px;color:var(--ink-2)}
-@media (min-width:761px){.fork-side .t-desc{min-height:4lh}} /* both titles sit at the same height */
-.fork-side .t-meta{margin-top:12px;font-size:.8125rem;color:var(--ink-2)}
-.fork-side .t-go{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-weight:600}
-.fork-side .t-go svg{width:20px;height:20px;transition:transform .4s var(--ease)}
-.fork-side.theme-eng .t-go{flex-direction:row-reverse}
-.fork-side.theme-eng .t-go svg{transform:scaleX(-1)}
-.fork:has(>.theme-eng:is(:hover,:focus-visible)) .theme-eng :is(.t-title,.t-go),.fork:has(>.theme-law:is(:hover,:focus-visible)) .theme-law :is(.t-title,.t-go){color:var(--accent)}
-.fork:has(>.theme-law:is(:hover,:focus-visible)) .theme-law .t-go svg{transform:translateX(5px)}
-.fork:has(>.theme-eng:is(:hover,:focus-visible)) .theme-eng .t-go svg{transform:scaleX(-1) translateX(5px)}
-.fork-side:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
-/* law side: the red margin rule of a legal pad */
-.fork-side.theme-law{--rule:calc(var(--pad) / 2);background-image:linear-gradient(90deg,transparent var(--rule),color-mix(in srgb,var(--accent) 35%,transparent) var(--rule),color-mix(in srgb,var(--accent) 35%,transparent) calc(var(--rule) + 1px),transparent calc(var(--rule) + 1px))}
-.fork-seam{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 10px;background:var(--paper);text-align:center}
-.fork-seam::before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:var(--line)}
-.sym-link{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 4px;background:var(--paper);border-radius:var(--radius);text-decoration:none;color:var(--ink-2)}
-.sym{display:block;overflow:visible;width:68px;height:68px;padding:10px;background:var(--paper);border:1px solid var(--line);border-radius:50%;transition:border-color .3s,background-color .3s}
-.sym-link:is(:hover,:focus-visible) .sym{border-color:var(--ink-2);background-color:var(--tint)}
-.sym g{color:var(--accent);background:none;opacity:.8;transition:transform .6s var(--ease),opacity .4s}
-.sym-e{transform:translateX(-2px)}
-.sym-l{transform:translateX(2px)}
-.fork:has(>.theme-eng:is(:hover,:focus-visible)) .sym-e{opacity:1;transform:translateX(-6px)}
-.fork:has(>.theme-eng:is(:hover,:focus-visible)) .sym-l{opacity:.35}
-.fork:has(>.theme-law:is(:hover,:focus-visible)) .sym-l{opacity:1;transform:translateX(6px)}
-.fork:has(>.theme-law:is(:hover,:focus-visible)) .sym-e{opacity:.35}
-.fork .sym-link:is(:hover,:focus-visible) .sym g{opacity:1;transform:none}
-.sym-text{font-size:.8125rem;font-weight:500;line-height:1.2;white-space:nowrap;transition:color .3s}
-.sym-link:is(:hover,:focus-visible) .sym-text{color:var(--ink)}
-.sym-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:760px){
-  .fork{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;gap:10px;padding:0 9%;border:0;border-radius:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .fork::-webkit-scrollbar{display:none}
-  .fork > *{scroll-snap-align:center;border:1px solid var(--line);border-radius:var(--radius)}
-  .fork-side{min-height:0}
-  .fork-side.theme-eng{justify-content:flex-start;text-align:left}
-  .fork-side.theme-eng .fork-in{align-items:flex-start}
-  .fork-side.theme-eng .t-go{flex-direction:row}
-  .fork-side.theme-eng .t-go svg,.fork:has(>.theme-eng:is(:hover,:focus-visible)) .theme-eng .t-go svg{transform:none}
-  .fork-side .t-title{padding-top:28px}
-  .fork-seam{gap:18px}
-  .fork-seam .sym{width:84px;height:84px;padding:12px}
-  .fork-seam::before{display:none}
-  .sym{transform:rotate(calc(var(--p,0) * 18deg))}
-  .sym-e{opacity:clamp(.35,.8 - var(--p,0),1)}
-  .sym-l{opacity:clamp(.35,.8 + var(--p,0),1)}
-  .fork-hint{display:block;font-size:.8125rem;color:var(--ink-2)}
-}
-@media (prefers-reduced-motion:reduce){.fork,.fork-side,.fork-side .t-go svg,.sym,.sym g{transition:none}}
-@media print{.fork{display:block;border:0}.fork-seam{display:none}.fork-side{min-height:0;padding:8px 0}}
-
 /* ---------- Back button: the page shrinks into the spot it grew from (pagereveal script in <head>) ---------- */
 html.vt-back::view-transition-old(root){z-index:1}
 
@@ -952,7 +890,6 @@ html,body{overflow-x:clip}
 .t-meta{display:flex;flex-wrap:wrap;gap:4px 0}
 .t-meta .mi{padding:0 12px;border-left:1px solid var(--line)}
 .t-meta .mi:first-child{padding-left:0;border-left:0}
-.fork-side.theme-eng .t-meta{justify-content:flex-end}
 /* one-stroke icons in the About page index */
 .pi-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* team colours, named */
@@ -963,12 +900,12 @@ html,body{overflow-x:clip}
 .kit .k-raptors:nth-child(2){background:var(--raptors-black)}
 .kit .k-raptors:nth-child(3){background:var(--raptors-gold)}
 /* pressed state on buttons */
-:is(.btn,.nav-cta,.cmdk-btn,.theme-toggle,.rv-close,.menu-btn,.keys-hint,.album-btn,.sym-link):active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){:is(.btn,.nav-cta,.cmdk-btn,.theme-toggle,.rv-close,.menu-btn,.keys-hint,.album-btn,.sym-link):active{transform:none;opacity:.85}}
+:is(.btn,.nav-cta,.cmdk-btn,.theme-toggle,.rv-close,.menu-btn,.keys-hint,.album-btn,.cap):active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){:is(.btn,.nav-cta,.cmdk-btn,.theme-toggle,.rv-close,.menu-btn,.keys-hint,.album-btn,.cap):active{transform:none;opacity:.85}}
 /* disclosure text (project details, job bullets) */
 .diagram > p,.diagram > ul{margin:0;padding:4px 16px 16px}
 .diagram > ul{padding-left:16px}
-:is(.track,.fork-side) .t-meta{display:flex;flex-wrap:wrap;gap:4px 0}
+:is(.track,.cap) .t-meta{display:flex;flex-wrap:wrap;gap:4px 0}
 @media (max-width:760px){.fork-side.theme-eng .t-meta{justify-content:flex-start}}
 /* ---------- Hairline figures in the page heads (Hardware: package, Law: agreement) ---------- */
 .hl-fig{display:none;position:relative}
@@ -991,3 +928,90 @@ html,body{overflow-x:clip}
 
 /* About statement: one step smaller on phones so it holds to about three lines */
 @media (max-width:600px){.statement{font-size:var(--step-3)}}
+
+/* ---------- Home chooser: JHE and Osgoode split down one seam ----------
+   A stylised elevation of each building on one grid (assets drawn in build: split/facade.py). On a laptop the
+   section starts as a closed sheet that folds open as you scroll; the buildings then draw themselves outward
+   from the shared door. Hover or focus a side: its windows light in a wave from the door and its door opens. */
+:root{--bp:#173A5E;--bp-line:rgba(230,240,250,.88);--bp-dim:rgba(230,240,250,.32);--bp-grid:rgba(230,240,250,.07);--bp-lit:#F2A541;
+  --pp:#F3ECDD;--pp-line:#5E1620;--pp-dim:rgba(94,22,32,.34);--pp-grid:rgba(94,22,32,.07);--pp-lit:#E3A92B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bp:#0F2A45;--pp:#22181A;--pp-line:#EBC9B8;--pp-dim:rgba(235,201,184,.3);--pp-grid:rgba(235,201,184,.06)}}
+:root[data-theme=dark]{--bp:#0F2A45;--pp:#22181A;--pp-line:#EBC9B8;--pp-dim:rgba(235,201,184,.3);--pp-grid:rgba(235,201,184,.06)}
+.facade,.split-cap{max-width:var(--stage-w,none);margin-inline:auto}
+.chooser[data-fold=scroll] .section-head{margin-bottom:20px}
+.facade{position:relative;aspect-ratio:1200/520;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--pp)}
+.facade-svg{display:block;width:100%;height:100%}
+.half-e{--ln:var(--bp-line);--dim:var(--bp-dim);--gr:var(--bp-grid);--lit:var(--bp-lit);--bg:var(--bp)}
+.half-l{--ln:var(--pp-line);--dim:var(--pp-dim);--gr:var(--pp-grid);--lit:var(--pp-lit);--bg:var(--pp)}
+.half{transition:opacity .5s var(--ease)}
+.f-ground{fill:var(--bg)}
+.f-grid{fill:none;stroke:var(--gr);stroke-width:1}
+.f-ln,.f-dim,.pane,.f-seam{fill:none;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:0;
+  transition:stroke-dashoffset .8s var(--ease) var(--d,0ms),fill-opacity .3s var(--ease)}
+.f-ln,.pane{stroke:var(--ln)}
+.f-dim{stroke:var(--dim);stroke-width:1}
+.pane{fill:var(--lit);fill-opacity:0}
+.f-seam{stroke:var(--accent);stroke-width:2}
+.door-in{fill:var(--lit);opacity:.14;transition:opacity .5s var(--ease)}
+.js .chooser:not(.drawn) .door-in{opacity:0}
+.leaf{transform-box:fill-box;transition:transform .6s var(--ease)}
+.leaf-e{transform-origin:left center}
+.leaf-l{transform-origin:right center}
+.leaf .pane{fill:var(--bg);fill-opacity:1}
+/* drawn outward from the door once the sheet opens (no script: drawn from the start) */
+.js .chooser:not(.drawn) :is(.f-ln,.f-dim,.pane,.f-seam){stroke-dashoffset:1}
+.js .chooser:not(.drawn) .leaf .pane{fill-opacity:0}
+/* choosing a side: windows light in a wave from the door, its door opens, the other side steps back */
+.chooser:is(:has(:is(.door-e,.cap-e):is(:hover,:focus-visible)),.enter-e) .half-e .pane:not(.door),
+.chooser:is(:has(:is(.door-l,.cap-l):is(:hover,:focus-visible)),.enter-l) .half-l .pane:not(.door){fill-opacity:.5;
+  transition:stroke-dashoffset .8s var(--ease) var(--d,0ms),fill-opacity .45s var(--ease) var(--d,0ms)}
+.chooser:is(:has(:is(.door-e,.cap-e):is(:hover,:focus-visible)),.enter-e) .half-l,
+.chooser:is(:has(:is(.door-l,.cap-l):is(:hover,:focus-visible)),.enter-l) .half-e{opacity:.45}
+.chooser:is(:has(:is(.door-e,.cap-e):is(:hover,:focus-visible)),.enter-e) .half-e .door-in,
+.chooser:is(:has(:is(.door-l,.cap-l):is(:hover,:focus-visible)),.enter-l) .half-l .door-in{opacity:.95}
+.chooser:has(:is(.door-e,.cap-e):is(:hover,:focus-visible)) .leaf-e,.chooser:has(:is(.door-l,.cap-l):is(:hover,:focus-visible)) .leaf-l{transform:scaleX(.5)}
+.chooser.enter-e .leaf-e,.chooser.enter-l .leaf-l{transform:scaleX(.06)}
+.door-link{position:absolute;top:0;bottom:0;z-index:1}
+.door-e{left:0;right:50%}
+.door-l{left:50%;right:0}
+/* the closed sheet (only with script: no script means the buildings are simply there) */
+.sheet{display:none;position:absolute;inset:0;z-index:2;grid-template-columns:1fr 1fr;perspective:1800px;pointer-events:none}
+.js .chooser:is([data-fold=scroll],[data-fold=view]) .sheet{display:grid}
+.chooser.open .sheet{visibility:hidden}
+.sheet-leaf{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:clamp(20px,3vw,40px);background:var(--paper);backface-visibility:hidden;will-change:transform}
+.sheet-e{transform-origin:left center;transform:rotateY(calc(var(--o,0) * -100deg));border-right:1px solid var(--line)}
+.sheet-l{transform-origin:right center;transform:rotateY(calc(var(--o,0) * 100deg));text-align:right}
+.chooser[data-fold=view] .sheet-leaf{transition:transform 1.3s var(--ease)}
+.chooser[data-fold=view].open{--o:1}
+.sheet-name{font-family:var(--serif);font-size:var(--step-4);line-height:1;letter-spacing:-.03em;font-variation-settings:'opsz' 144,'SOFT' 30}
+.sheet-sub{font-size:.8125rem;color:var(--ink-2)}
+.sheet-hint{display:none;margin-top:12px;font-size:.8125rem;font-weight:600;color:var(--ink-2)}
+.chooser[data-fold=scroll] .sheet-hint{display:block}
+.chooser[data-fold=scroll]{height:calc(100vh + 80vh)}
+.chooser[data-fold=scroll] .split-stage{position:sticky;top:calc(var(--header-h) + 16px)}
+/* captions: what's behind each door */
+.split-cap{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(16px,3vw,40px);margin-top:clamp(20px,2.4vw,28px)}
+.cap{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--ink);text-decoration:none;border-radius:var(--radius);background:none}
+.chooser .cap.theme-eng,.chooser .cap.theme-law{background:none}
+.cap-l{text-align:right;align-items:flex-end}
+.cap .t-name{font-size:.8125rem;font-weight:600;color:var(--ink-2)}
+.cap .t-title{font-family:var(--serif);font-size:var(--step-2);line-height:1.1;letter-spacing:-.02em;color:var(--accent)}
+.cap .t-desc{max-width:34ch;color:var(--ink-2)}
+.cap-l .t-meta{justify-content:flex-end}
+.cap .t-meta{display:flex;flex-wrap:wrap;gap:2px 16px}
+.cap .t-meta .mi{padding:0;border:0}
+.cap .t-go{margin-top:4px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;transition:text-decoration-color .3s}
+.cap:is(:hover,:focus-visible) .t-go{text-decoration-color:currentColor}
+.cap:focus-visible,.meet:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.meet{display:inline-flex;align-items:center;min-height:44px;align-self:start;justify-self:center;padding:12px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:.8125rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .3s,color .3s}
+.meet:hover{border-color:var(--ink-2);color:var(--ink)}
+@media (max-width:760px){
+  .facade{aspect-ratio:1.2}
+  .facade-svg{--sw:2}
+  .f-ln,.pane,.f-dim{stroke-width:2}
+  .split-cap{grid-template-columns:1fr 1fr;gap:20px 16px}
+  .meet{grid-column:1/-1;grid-row:2;justify-self:start}
+  .cap .t-desc{display:none}
+}
+@media (prefers-reduced-motion:reduce){.facade *,.sheet-leaf{transition:none!important}}
+@media print{.sheet,.door-link{display:none!important}.chooser[data-fold]{height:auto}.split-stage{position:static!important}}
