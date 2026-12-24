@@ -183,11 +183,11 @@ main{display:block}
 .entry li::before{content:"";position:absolute;left:2px;top:.72em;width:8px;height:1.5px;background:var(--accent)}
 .entry p{color:var(--ink-2)}
 .entry .entry-lead{color:var(--ink);margin-bottom:16px}
-.entry .tags,.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:20px;list-style:none;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.8125rem;color:var(--ink-2)}
+.entry .tags,.tags{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:20px;list-style:none;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.8125rem;color:var(--ink-2)}
 .entry .tags li,.tags li{padding:0;max-width:none}
 .entry .tags li::before,.tags li::before{display:none}
 .tags li + li{position:relative}
-.tags li + li::after{content:"";position:absolute;left:-8px;top:50%;width:3px;height:3px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+
 
 /* ---------- Projects ---------- */
 .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,72px);border-top:1px solid var(--line)}
@@ -1015,3 +1015,29 @@ html,body{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){.facade *,.sheet-leaf{transition:none!important}}
 @media print{.sheet,.door-link{display:none!important}.chooser[data-fold]{height:auto}.split-stage{position:static!important}}
+
+/* Statement emphasis: the page colour and a step more weight, never a lone italic word */
+.statement strong{color:var(--accent);font-weight:560;font-variation-settings:'opsz' 144,'SOFT' 100}
+/* Projects read as a list: title and tools on the left, what it does on the right */
+.projects{display:block;border-top:1px solid var(--line)}
+.project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px clamp(32px,5vw,72px);padding:clamp(28px,3.4vw,40px) 0;border-bottom:1px solid var(--line)}
+.project .p-head h3{margin-bottom:12px}
+.project .tags{margin-top:0}
+.project-lead .p-head h3{font-size:var(--step-3)}
+.demo-link{font-weight:600}
+.demo-link{margin-top:4px}
+.demo-link a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:4px}
+@media (max-width:760px){.project{grid-template-columns:minmax(0,1fr);gap:12px}}
+/* Teams: one row each */
+.teams{display:block;margin-top:24px;border-top:1px solid var(--line)}
+.team{display:grid;grid-template-columns:44px minmax(0,14rem) minmax(0,1fr);align-items:center;gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.team .kit{margin-bottom:0}
+.team .league{margin-top:2px}
+.team > p{margin-top:0}
+@media (max-width:600px){.team{grid-template-columns:44px minmax(0,1fr);align-items:start}.team > p{grid-column:2}}
+/* Small phones: the book's note goes under its cover, and section headings take a size that holds two lines */
+@media (max-width:480px){.book{grid-template-columns:minmax(0,1fr)}.book-cover{max-width:120px}}
+@media (max-width:360px){.section-head h2{font-size:1.625rem}}
+.dp-readout{display:flex;flex-wrap:wrap;gap:4px 16px}
+/* Statements: wide enough to settle on two or three balanced lines on a laptop */
+@media (min-width:900px){.statement{max-width:30ch}.theme-about .statement{max-width:34ch}}
