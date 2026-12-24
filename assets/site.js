@@ -288,8 +288,12 @@ document.querySelectorAll('.mail-btn').forEach(a => a.addEventListener('click', 
   const root = document.documentElement;
   const osDark = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : osDark.matches;
+  // The browser's toolbar takes this page's own background, and follows the toggle.
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
   const sync = () => {
     root.classList.toggle('is-dark', isDark());
+    const bg = getComputedStyle(document.body).getPropertyValue('--paper').trim();
+    if (bg) metas.forEach((m) => m.setAttribute('content', bg));
     btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
     dispatchEvent(new Event('themechange'));
   };
