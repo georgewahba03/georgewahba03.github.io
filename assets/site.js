@@ -581,10 +581,35 @@ const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.
     split.classList.add('enter-' + side);
     const r = split.querySelector('.leaf-' + side).getBoundingClientRect();
     growFrom(a.href, r.left + r.width / 2, r.top + r.height / 2);
-    setTimeout(() => { location.href = a.href; }, still.matches ? 0 : 480);
+    // the other half folds shut (.4s), the chosen building unfolds whole (.55s from .36s), then we walk in
+    setTimeout(() => { location.href = a.href; }, still.matches ? 0 : 1050);
   }));
   // coming Back from the bfcache: the door stands open, so close it again
   addEventListener('pageshow', e => { if (e.persisted) split.classList.remove('enter-e', 'enter-l'); });
+})();
+
+// Home hero: the photo develops over its blueprint tracing once it has loaded, and "Two tracks." shears apart on scroll.
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pf = document.querySelector('.portrait.flip'), photo = pf && pf.querySelector('picture img');
+  if (photo) {
+    // develops once the photo has loaded and the portrait is on screen (on a phone it sits below the fold)
+    const loaded = new Promise(r => { if (photo.complete) r(); else { photo.addEventListener('load', r, { once: true }); photo.addEventListener('error', r, { once: true }); } });
+    const seen = new Promise(r => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); r(); } }, { threshold: .35 }); io.observe(pf); });
+    Promise.all([loaded, seen]).then(() => setTimeout(() => pf.classList.add('developed'), still ? 0 : 350));
+  }
+  const line = document.querySelector('.split-line'), hero = line && line.closest('section');
+  if (!line || still) return;
+  let raf = 0;
+  const shear = () => {
+    raf = 0;
+    const r = hero.getBoundingClientRect();
+    if (r.bottom < 0) return;
+    // the full shear is 64px on a laptop and about 16px on a small phone
+    line.style.setProperty('--hs', (Math.min(1, Math.max(0, -r.top / r.height)) * Math.min(64, innerWidth * .05)).toFixed(1));
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(shear); }, { passive: true });
+  shear();
 })();
 
 // Command palette: / or Ctrl/⌘+K (or ?), or the search button in the header. Jumps to pages, sections,
