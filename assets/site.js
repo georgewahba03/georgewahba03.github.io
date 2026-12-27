@@ -515,52 +515,21 @@ const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.
   new ResizeObserver(draw).observe(j);
 })();
 
-// Home chooser: the sheet folds open (with the scroll on a laptop, by itself on a phone), the two buildings draw
-// themselves outward from the shared door, and walking in opens that door and grows the next page out of it.
+// Home chooser: the sheet folds open by itself when it comes into view, the two buildings draw themselves
+// outward from the shared door, and walking in opens that door and grows the next page out of it.
 (() => {
   const split = document.querySelector('.chooser');
   if (!split) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)'), roomy = matchMedia('(min-width: 761px) and (min-height: 760px)');
-  const stage = split.querySelector('.split-stage');
-  let mode = '', raf = 0, io;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let mode = '', io;
   const reveal = () => { split.classList.add('open'); split.classList.add('drawn'); };
-  const onScroll = () => {
-    raf = 0;
-    const top = parseFloat(getComputedStyle(stage).top) || 0, r = split.getBoundingClientRect();
-    const run = Math.max(1, split.offsetHeight - stage.offsetHeight - 40);
-    const o = Math.min(1, Math.max(0, (top - r.top) / (run * .6)));
-    split.style.setProperty('--o', o.toFixed(3));
-    if (o > .3) split.classList.add('drawn');
-    split.classList.toggle('open', o >= .99);
-  };
-  const tick = () => { if (!raf) raf = requestAnimationFrame(onScroll); };
-  // Pinned, the whole stage has to fit on screen: size the façade from what is left after the heading and captions.
-  const facade = split.querySelector('.facade');
-  const fit = () => {
-    if (mode !== 'scroll') return split.style.removeProperty('--stage-w');
-    let w = 0;
-    for (let i = 0; i < 2; i++) {   // the captions rewrap at the new width, so measure twice
-      const top = parseFloat(getComputedStyle(stage).top) || 0, rest = stage.offsetHeight - facade.offsetHeight;
-      w = (innerHeight - top - rest - 24) * 1200 / 520;
-      split.style.setProperty('--stage-w', Math.max(560, w) + 'px');
-    }
-    return w;
-  };
 
   const setMode = () => {
-    let next = still.matches ? 'none' : roomy.matches ? 'scroll' : 'view';
-    if (next === 'scroll') {   // pinned only when the whole stage fits on screen at a readable size
-      const was = mode; mode = split.dataset.fold = 'scroll';
-      if (fit() < 760) next = 'view';
-      mode = was; split.dataset.fold = was;
-    }
-    if (next === mode) return fit();
+    const next = still.matches ? 'none' : 'view';
+    if (next === mode) return;
     mode = next; split.dataset.fold = mode;
-    removeEventListener('scroll', tick); io?.disconnect();
-    split.style.removeProperty('--o'); fit();
-    if (mode === 'none') return reveal();
-    if (split.classList.contains('open') && mode === 'view') return;
-    if (mode === 'scroll') { split.classList.remove('open'); fit(); addEventListener('scroll', tick, { passive: true }); onScroll(); return; }
+    io?.disconnect();
+    if (mode === 'none' || split.classList.contains('open')) return reveal();
     io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect(); split.classList.add('open');
@@ -569,8 +538,7 @@ const plainClick = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.
     io.observe(split.querySelector('.facade'));
   };
   setMode();
-  still.addEventListener('change', setMode); roomy.addEventListener('change', setMode);
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { setMode(); if (mode === 'scroll') tick(); }, 150); });
+  still.addEventListener('change', setMode);
 
   // Walking in: that side's door swings open, then the next page grows out of the doorway.
   split.querySelectorAll('.door-link, .cap').forEach(a => a.addEventListener('click', e => {

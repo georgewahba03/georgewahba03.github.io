@@ -937,8 +937,6 @@ html,body{overflow-x:clip}
   --pp:#F3ECDD;--pp-line:#5E1620;--pp-dim:rgba(94,22,32,.34);--pp-grid:rgba(94,22,32,.07);--pp-lit:#E3A92B}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bp:#0F2A45;--pp:#22181A;--pp-line:#EBC9B8;--pp-dim:rgba(235,201,184,.3);--pp-grid:rgba(235,201,184,.06)}}
 :root[data-theme=dark]{--bp:#0F2A45;--pp:#22181A;--pp-line:#EBC9B8;--pp-dim:rgba(235,201,184,.3);--pp-grid:rgba(235,201,184,.06)}
-.facade,.split-cap{max-width:var(--stage-w,none);margin-inline:auto}
-.chooser[data-fold=scroll] .section-head{margin-bottom:20px}
 .facade{position:relative;aspect-ratio:1200/520;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--pp)}
 .facade-svg{display:block;width:100%;height:100%}
 .half-e,.mirror-e{--ln:var(--bp-line);--dim:var(--bp-dim);--gr:var(--bp-grid);--lit:var(--bp-lit);--bg:var(--bp)}
@@ -976,7 +974,7 @@ html,body{overflow-x:clip}
 .door-l{left:50%;right:0}
 /* the closed sheet (only with script: no script means the buildings are simply there) */
 .sheet{display:none;position:absolute;inset:0;z-index:2;grid-template-columns:1fr 1fr;perspective:1800px;pointer-events:none}
-.js .chooser:is([data-fold=scroll],[data-fold=view]) .sheet{display:grid}
+.js .chooser[data-fold=view] .sheet{display:grid}
 .chooser.open .sheet{visibility:hidden}
 .sheet-leaf{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:clamp(20px,3vw,40px);background:var(--paper);backface-visibility:hidden;will-change:transform}
 .sheet-e{transform-origin:left center;transform:rotateY(calc(var(--o,0) * -100deg));border-right:1px solid var(--line)}
@@ -985,10 +983,6 @@ html,body{overflow-x:clip}
 .chooser[data-fold=view].open{--o:1}
 .sheet-name{font-family:var(--serif);font-size:var(--step-4);line-height:1;letter-spacing:-.03em;font-variation-settings:'opsz' 144,'SOFT' 30}
 .sheet-sub{font-size:.8125rem;color:var(--ink-2)}
-.sheet-hint{display:none;margin-top:12px;font-size:.8125rem;font-weight:600;color:var(--ink-2)}
-.chooser[data-fold=scroll] .sheet-hint{display:block}
-.chooser[data-fold=scroll]{height:calc(100vh + 80vh)}
-.chooser[data-fold=scroll] .split-stage{position:sticky;top:calc(var(--header-h) + 16px)}
 /* captions: what's behind each door */
 .split-cap{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(16px,3vw,40px);margin-top:clamp(20px,2.4vw,28px)}
 .cap{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--ink);text-decoration:none;border-radius:var(--radius);background:none}
