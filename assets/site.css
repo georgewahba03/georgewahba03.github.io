@@ -1071,3 +1071,22 @@ html,body{overflow-x:clip}
 .chooser:is(.enter-e,.enter-l) .f-seam{opacity:0;transition:opacity .3s}
 .facade-svg{transform-origin:50% 85%;transition:transform 1.1s var(--ease)}
 .chooser:is(.enter-e,.enter-l) .facade-svg{transform:scale(1.05)}
+
+/* ---------- Project figures (viz.js) ---------- */
+.viz{margin:20px 0 0;padding:clamp(16px,2.2vw,24px);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint)}
+.viz canvas{display:block;width:100%;height:clamp(250px,24vw,310px)}
+.viz[data-viz="lidar"] canvas{cursor:grab;touch-action:pan-y}
+.viz[data-viz="lidar"] canvas:active{cursor:grabbing}
+.viz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px}
+.viz-play{min-height:44px;min-width:84px;margin-left:auto;padding:0 16px;font-size:.9375rem}
+.viz-range{flex:1 1 220px;display:grid;gap:4px;font-size:.9375rem;font-weight:500}
+.viz-range span{display:flex;justify-content:space-between;gap:12px}
+.viz-range output{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.viz-range input{width:100%;height:28px;accent-color:var(--accent);cursor:pointer}
+.viz figcaption{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.9375rem;line-height:1.55;color:var(--ink-2)}
+.viz + details.diagram{margin-top:16px}
+/* the project's name stays beside its figure while the figure is on screen */
+@media (min-width:761px){.project .p-head{position:sticky;top:calc(var(--header-h) + 28px);align-self:start}}
+@media (max-width:480px){.viz:is([data-viz=ipdc],[data-viz=idct]) canvas{height:170px}.viz .seg{width:100%}.viz .seg button{flex:1;padding:0 8px}}
+@media (scripting:none){.viz{display:none}}
+@media print{.viz{display:none!important}}
