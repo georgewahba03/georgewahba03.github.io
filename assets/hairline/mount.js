@@ -15,8 +15,8 @@ window.hairline = (figure) => {
   let text = null;
   const read = {
     get textContent() { return text; },
-    // the read-out names what the pointer is on; at rest the line stays empty
-    set textContent(value) { text = value == null ? '' : String(value); if (out) out.textContent = text === 'rest' ? '' : text; },
+    // the read-out names what the pointer is on; at rest it says how to ask
+    set textContent(value) { text = value == null ? '' : String(value); if (out) out.textContent = text === 'rest' ? out.dataset.rest : text[0].toUpperCase() + text.slice(1); },
   };
   figure.mount({ stage, svg, read }, figure.range[1]);
   if (text === null) read.textContent = 'rest';

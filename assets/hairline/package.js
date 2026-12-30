@@ -15,7 +15,7 @@ const {
 
 const SUB = 128, SUBH = 4, DIE = 58, DIEH = 3, LID = 92, LIDH = 6;
 const REST = 16, MIN = 4, WIDEST = 40, C0 = SUB / 2;
-const NAMES = ["sub", "die", "lid"];
+const NAMES = ["base", "silicon chip", "lid"];
 
 /** The base height of each layer when the gap is g. */
 const bases = (g) => [0, SUBH + g, SUBH + g + DIEH + g];
