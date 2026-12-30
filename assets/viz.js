@@ -103,11 +103,11 @@
     };
   };
 
-  // MIPS control: the one-hot state register over 24 clock cycles.
+  // MIPS control: the one-hot state register, cycle by cycle, following the next-state logic in core.v.
   make.fsm = () => {
-    const S = ['Idle', 'Fetch', 'Decode', 'Execute', 'Write back', 'Mem. delay', 'Memory', 'Write back'];
-    const run = [['add', [1, 2, 3, 4]], ['lw', [1, 2, 3, 5, 6, 7]], ['sub', [1, 2, 3, 4]], ['lw', [1, 2, 3, 5, 6, 7]], ['or', [1, 2, 3, 4]]];
-    const cycles = [0], spans = [];
+    const S = ['Idle', 'Fetch', 'Decode', 'Execute', 'Mem. delay', 'Memory', 'Write back', 'Terminate'];
+    const run = [['add', [0, 1, 2, 3, 6]], ['lw', [0, 1, 2, 3, 4, 5, 6]], ['sub', [0, 1, 2, 3, 6]], ['eof', [0, 1, 2, 3, 6, 7, 7]]];
+    const cycles = [], spans = [];
     run.forEach(([op, st]) => { spans.push([op, cycles.length, st.length]); cycles.push(...st); });
     return {
       still: 8.4,
@@ -137,9 +137,9 @@
       if (sun) p = [255, 226, 140]; if (sail) p = x === 6 ? [92, 58, 40] : [250, 246, 236]; if (hull) p = [140, 44, 34];
       src.push(r() < .1 ? (r() < .5 ? [12, 12, 12] : [255, 255, 255]) : p);
     }
-    const px = (x, y) => src[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
+    const px = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? [0, 0, 0] : src[y * N + x];   // the design pads with zeros
     const around = (x, y) => [-1, 0, 1].flatMap(j => [-1, 0, 1].map(i => px(x + i, y + j)));
-    const luma = ([R, G, B]) => (77 * R + 150 * G + 29 * B) >> 8;      // ×256 fixed point
+    const luma = ([R, G]) => (64 * R + 160 * G + 128) >> 8;            // the design's Y = 0.25R + 0.625G, in ×256 fixed point
     const op = {
       median: (x, y) => [0, 1, 2].map(k => around(x, y).map(p => p[k]).sort((a, b) => a - b)[4]),
       luma: (x, y) => Array(3).fill(luma(px(x, y))),
@@ -316,12 +316,12 @@
 
   // LiDAR: a simulated corridor with a doorway, measured by a spinning beam, one slice at a time.
   make.lidar = fig => {
-    const SL = 22, PT = 72, pts = [], step = 5 / SL, slider = fig.querySelector('input');
+    const SL = 10, PT = 32, pts = [], step = 5 / SL, slider = fig.querySelector('input');
     for (let s = 0; s < SL; s++) for (let i = 0; i < PT; i++) {
-      const z = s * step - 2.5, a = i / PT * TAU, dx = Math.sin(a), dy = -Math.cos(a), door = z > -.3 && z < .85, alcove = door && dx < 0;
+      const z = s * step - 2.5, a = (s % 2 ? PT - i : i) / PT * TAU, dx = Math.sin(a), dy = -Math.cos(a), door = z > -.3 && z < .85, alcove = door && dx < 0;
       const wall = alcove ? 2.1 : 1, d = Math.min(wall / Math.max(1e-6, Math.abs(dx)), (dy > 0 ? 1.05 : .95) / Math.max(1e-6, Math.abs(dy)));
       // a beam that leaves through the doorway must also pass under its lintel
-      const hitY = dy * d, d2 = alcove && d * Math.abs(dx) > 1 && Math.abs(dy / dx) > .62 ? 1 / Math.abs(dx) : d, noise = 1 + Math.sin(i * 12.9 + s * 78.2) * .007;
+      const hitY = dy * d, d2 = alcove && d * Math.abs(dx) > 1 && Math.abs(dy / dx) > .62 ? 1 / Math.abs(dx) : d, noise = 1 + Math.sin(i * 12.9 + s * 78.2) * .012;
       pts.push([dx * d2 * noise, (d2 === d ? hitY : dy * d2) * noise, z]);
     }
     let turn = null;
@@ -330,13 +330,18 @@
     canvas.addEventListener('pointermove', e => { if (turn && e.buttons) { slider.value = turn[1] + (e.clientX - turn[0]) * .4; fig.redraw(); } });
     slider.addEventListener('input', () => fig.redraw());
     return {
-      still: 11.4,
+      still: 13.4,
       draw(g, w, h, t, c) {
-        const n = Math.min(pts.length, Math.floor(t % 17 / 11 * pts.length)), yaw = slider.value * Math.PI / 180 + Math.sin(t * .35) * .12, pitch = .3;
+        const n = Math.min(pts.length, Math.floor(t % 18 / 13 * pts.length)), yaw = slider.value * Math.PI / 180 + Math.sin(t * .35) * .12, pitch = .3;
         const k = Math.min(w / 6.2, h / 4.3), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
         const at = ([x, y, z]) => { const X = x * cy + z * sy, Z = z * cy - x * sy, Y = y * cp - Z * sp, D = 9 / (9 + y * sp + Z * cp); return [w / 2 + X * k * D, h * .45 + Y * k * D, D]; };
+        // like the MATLAB plot: each turn is a ring, and each point is joined to the one behind it
+        const join = (i, j) => { if (i < n && j < n) { const p = at(pts[i]), q = at(pts[j]); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } };
+        g.strokeStyle = c.ink2; g.globalAlpha = .55; g.beginPath();
+        for (let s = 0; s < SL; s++) for (let i = 0; i < PT; i++) { join(s * PT + i, s * PT + (i + 1) % PT); if (s) join(s * PT + i, (s - 1) * PT + (PT - i) % PT); }
+        g.stroke();
         for (let i = 0; i < n; i++) {
-          const [x, y, D] = at(pts[i]), fresh = n < pts.length && i >= n - PT, r = (fresh ? 1.9 : 1.35) * D * clamp(k / 70, .75, 1.3);
+          const [x, y, D] = at(pts[i]), fresh = n < pts.length && i >= n - PT, r = (fresh ? 2.6 : 2) * D * clamp(k / 70, .75, 1.3);
           g.globalAlpha = fresh ? 1 : clamp((D - .7) * 1.5, .22, .95);
           g.fillStyle = fresh ? c.accent : Math.abs(pts[i][0]) > 1.05 ? c.regen : c.ink; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
         }
