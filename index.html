@@ -25,7 +25,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3a3c6aec">
+<link rel="stylesheet" href="/assets/site.css?v=a424fe49">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;var S=sessionStorage,d=document.documentElement,h=location.pathname.replace(/\/$/,''),a=self.navigation&&navigation.activation,p,q,back=0;
 try{p=JSON.parse(S.getItem('grow'));S.removeItem('grow')}catch(_){}
@@ -89,6 +89,30 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
     </div>
   </section>
 
+  <section class="section wrap" aria-labelledby="work-h">
+    <div class="section-head"><h2 id="work-h">Selected work</h2></div>
+    <div class="work">
+      <article class="work-main">
+        <a href="/hardware#take-chip" tabindex="-1" aria-hidden="true"><img src="/assets/img/chip-apart.webp" width="978" height="895" alt="" loading="lazy"></a>
+        <h3>An image processing chip, from code to finished layout</h3>
+        <p>I designed it in Verilog and took it through to a finished layout. It&rsquo;s about as wide as two hairs, with 50,516 cells and 46 centimetres of wire inside. It was a course project, so it was never manufactured.</p>
+        <p class="demo-link"><a href="/hardware#take-chip">Take the chip apart</a></p>
+      </article>
+      <div class="work-side">
+        <article>
+          <h3>The control system for a Cadillac Lyriq</h3>
+          <p>On McMaster&rsquo;s EcoCAR team I managed a sub-team of more than 15 people. One of our control strategies converted the car from rear-wheel to all-wheel drive.</p>
+          <p class="demo-link"><a href="/automotive#torque">Drive the one-pedal demo</a></p>
+        </article>
+        <article>
+          <h3>The Access to Algorithmic Justice Project</h3>
+          <p>I trained and supervised research assistants who coded appeal court decisions for a study of how judges write, and drafted legal problems to test how well AI tools analyze legal issues.</p>
+          <p class="demo-link"><a href="/legal#exp-h">Read about the research</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section wrap" aria-labelledby="journey-h">
     <div class="section-head"><h2 id="journey-h">How I got here</h2></div>
     <div class="seg j-filter" role="group" aria-label="Show in the timeline"><button type="button" aria-pressed="true" data-f="all">Both</button><button type="button" aria-pressed="false" data-f="Engineering">Engineering</button><button type="button" aria-pressed="false" data-f="Law">Law</button></div>
@@ -134,6 +158,6 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
   <p class="cmdk-empty" aria-live="polite"></p>
   <p class="cmdk-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
 </dialog>
-<script src="/assets/site.js?v=3a0c63fe" defer></script>
+<script src="/assets/site.js?v=1d12aec5" defer></script>
 </body>
 </html>

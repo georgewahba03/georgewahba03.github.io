@@ -25,7 +25,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3a3c6aec">
+<link rel="stylesheet" href="/assets/site.css?v=a424fe49">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;var S=sessionStorage,d=document.documentElement,h=location.pathname.replace(/\/$/,''),a=self.navigation&&navigation.activation,p,q,back=0;
 try{p=JSON.parse(S.getItem('grow'));S.removeItem('grow')}catch(_){}
@@ -114,10 +114,12 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
       <article class="project">
         <div class="p-head"><h3>Multi-Channel CAN FD Aggregator &amp; Gateway</h3><ul class="tags" aria-label="Built with"><li>C</li><li>TI C2000</li><li>SPI</li><li>CAN FD</li></ul></div>
         <div class="p-body"><p>Designed a high-throughput 8-to-2 CAN FD Gateway on TI C2000 microcontroller.</p><figure class="viz" data-viz="can"><canvas role="img" aria-label="Animation: frames arrive on eight channels, pass through the gateway and leave on two buses."></canvas><div class="viz-bar"><button class="btn btn-ghost viz-play" type="button">Pause</button></div><figcaption>Frames come in on eight channels. The gateway drops the ones nobody asked for (outlined) and lines the rest up for two buses.</figcaption></figure><details class="diagram"><summary>Details <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><p>Engineered a custom SPI-to-CAN FD driver stack from scratch, implementing edge-triggered GPIO interrupts for precise frame synchronization and message filtering/routing algorithms for multi-channel arbitration.</p></details></div>
+        
       </article>
       <article class="project">
         <div class="p-head"><h3>Pacemaker Control System</h3><ul class="tags" aria-label="Built with"><li>Python</li><li>Simulink</li><li>NXP K64</li></ul></div>
         <div class="p-body"><p>Collaborated to design a closed-loop pacemaker control system.</p><p class="demo-link"><a href="#take-pacemaker">Take the pacemaker rig apart above</a></p><figure class="viz" data-viz="pace"><canvas role="img" aria-label="Animation: the electrical signals of the atrium and the ventricle, with a coloured line wherever the pacemaker steps in."></canvas><div class="viz-bar"><div class="seg" role="group" aria-label="Heart rhythm"><button type="button" value="slow" aria-pressed="true">Slow</button><button type="button" value="block" aria-pressed="false">Skipped</button><button type="button" value="steady" aria-pressed="false">Steady</button></div><button class="btn btn-ghost viz-play" type="button">Pause</button></div><figcaption>The pacemaker listens first. When a beat doesn&rsquo;t come in time, it sends a pulse, drawn as a coloured line.</figcaption></figure><details class="diagram"><summary>Details <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary><p>Engineered a Simulink Stateflow model to track atrial/ventricular pulses and adapt pacing algorithms in real time.</p></details></div>
+        
       </article>
     </div>
   </section>
@@ -150,8 +152,8 @@ v.ready.then(function(){d.animate({clipPath:k},{duration:back?1000:1400,easing:'
   <p class="cmdk-empty" aria-live="polite"></p>
   <p class="cmdk-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
 </dialog>
-<script src="/assets/site.js?v=3a0c63fe" defer></script>
+<script src="/assets/site.js?v=1d12aec5" defer></script>
 <script src="/assets/viz.js?v=cef7f0ce" defer></script>
-<script src="/assets/apart.js?v=07f6786b" defer></script>
+<script src="/assets/apart.js?v=be2c2574" defer></script>
 </body>
 </html>

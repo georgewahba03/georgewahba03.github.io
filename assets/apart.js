@@ -274,12 +274,7 @@
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
   });
 
-  // one view at a time; a link to #take-chip and the like opens the right one
-  document.querySelectorAll('.ap-switch').forEach(bar => {
-    const tabs = [...bar.querySelectorAll('button')], view = v => document.getElementById('take-' + v);
-    const show = v => tabs.forEach(b => { b.setAttribute('aria-pressed', b.value === v); view(b.value).hidden = b.value !== v; });
-    const follow = () => { const v = location.hash.replace('#take-', ''); if (tabs.some(b => b.value === v)) { show(v); view(v).scrollIntoView(); } };
-    tabs.forEach(b => b.addEventListener('click', () => show(b.value)));
-    show(tabs[0].value); addEventListener('hashchange', follow); follow();
-  });
+  // a link to #take-chip and the like opens that project's view
+  const follow = () => { const d = /^#take-\w+$/.test(location.hash) && document.querySelector(location.hash); if (d) { d.open = true; d.scrollIntoView(); } };
+  addEventListener('hashchange', follow); follow();
 })();

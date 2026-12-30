@@ -230,22 +230,7 @@ main{display:block}
 .note{margin-top:32px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);color:var(--ink-2);max-width:68ch}
 
 /* ---------- Datapath demo ---------- */
-.datapath{border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);padding:clamp(20px,3vw,36px)}
 .dp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-inline:-4px;padding:4px}
-.datapath-svg{width:100%;min-width:620px;height:auto;overflow:visible}
-.dp-stage{fill:var(--paper);stroke:var(--line);stroke-width:1.5;transition:fill .4s var(--ease),stroke .4s var(--ease)}
-.dp-stage.on{fill:var(--ink);stroke:var(--ink)}
-.dp-name{font-family:var(--sans);font-weight:600;font-size:17px;fill:var(--ink);text-anchor:middle;transition:fill .4s}
-.dp-sub{font-family:var(--sans);font-size:11px;fill:var(--ink-2);text-anchor:middle;transition:fill .4s}
-.dp-stage.on + .dp-name,.dp-stage.on + .dp-name + .dp-sub{fill:var(--paper)}
-.dp-wire{stroke:var(--line);stroke-width:1.5;transition:stroke .4s}
-.dp-wire.on{stroke:var(--accent);stroke-width:2.5}
-.dp-reg{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10.5px;fill:var(--ink-2);text-anchor:middle}
-.dp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px}
-.dp-controls .btn{min-height:44px;padding:0 16px;font-size:.9375rem}
-.dp-readout{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.9375rem;color:var(--ink-2);text-align:right}
-.dp-readout strong{color:var(--ink);font-weight:600}
-.dp-step{margin-top:14px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.9375rem;color:var(--ink)}
 
 /* ---------- About ---------- */
 .about-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(32px,6vw,96px);align-items:end}
@@ -317,7 +302,6 @@ main{display:block}
   .facts{grid-template-columns:minmax(0,1fr)}
   .facts dt{padding-bottom:0;border-bottom:0}
   .facts dd{padding-top:4px}
-  .dp-readout{margin-left:0;text-align:left;width:100%}
   .clip-meta{flex-direction:column;gap:4px}
   .rows li{grid-template-columns:minmax(0,1fr)}
   .rows .r-note{grid-row:auto}
@@ -686,7 +670,7 @@ html{scroll-behavior:smooth}
   @page{margin:16mm 14mm}
   body{background:#fff!important;color:#000;font-size:11pt;background-image:none!important}
   .site-header,.menu-btn,.skip,.crumbs,.page-index,.next-page,.btn-row,.copy-status,.site-footer,.cmdk,.cmdk-btn,.resume-view,.spotlight,
-  .demo,.datapath,#torque,#uart,.dp-scroll,.travel canvas,.globe,.clip,video,.j-filter,.covers .cover-icon,.music-credit{display:none!important}
+  .demo,#torque,#uart,.dp-scroll,.travel canvas,.globe,.clip,video,.j-filter,.covers .cover-icon,.music-credit{display:none!important}
   .band,.theme-law .page-head,.theme-about .page-head{background:none!important;box-shadow:none!important;clip-path:none!important;color:#000!important}
   .band .contact h2{font-size:14pt}
   a{color:#000;text-decoration:underline}
@@ -699,7 +683,7 @@ html{scroll-behavior:smooth}
   .statement{font-size:18pt!important}
   .diagram summary,.diagram .bd{display:none!important}
   .diagram{border:0;background:none;margin-top:8px}
-  section:has(.datapath),section:has(.demo),section:has(.globe),section:has(.clip){display:none!important}
+  section:has(.demo),section:has(.globe),section:has(.clip){display:none!important}
   h2{font-size:17pt!important}
   .page-head,.hero{padding-block:0 12pt!important}
   .section{padding-block:10pt}
@@ -1033,7 +1017,6 @@ html,body{overflow-x:clip}
 /* Small phones: the book's note goes under its cover, and section headings take a size that holds two lines */
 @media (max-width:480px){.book{grid-template-columns:minmax(0,1fr)}.book-cover{max-width:120px}}
 @media (max-width:360px){.section-head h2{font-size:1.625rem}}
-.dp-readout{display:flex;flex-wrap:wrap;gap:4px 16px}
 /* Statements: wide enough to settle on two or three balanced lines on a laptop */
 @media (min-width:900px){.statement{max-width:30ch}.theme-about .statement{max-width:34ch}}
 
@@ -1109,13 +1092,31 @@ html,body{overflow-x:clip}
 .ap-steps{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .ap-steps p{margin:0;max-width:65ch;line-height:1.6}
 .ap-note{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:.9375rem;line-height:1.55;color:var(--ink-2);max-width:none}
-.ap-switch{margin-bottom:24px}
 .ap-title{margin:0 0 16px;font-family:var(--sans);font-size:1.25rem;font-weight:600;line-height:1.3;text-wrap:balance}
 [id^=take-]{scroll-margin-top:96px}
 .ap-failed .ap-view,.ap-failed .ap-bar{display:none}
 @media (max-width:860px){.apart{grid-template-columns:minmax(0,1fr)}.ap-view{height:clamp(340px,96vw,520px)}.ap-side{order:2}.ap-steps{order:3}.ap-note{order:4}.ap-pixel{max-width:380px}}
-@media (scripting:none){.ap-view,.ap-bar,.ap-list,.ap-pixel,.ap-switch,.ap-steps .seg{display:none}}
-@media print{.apart{display:none}}
-@media (max-width:480px){.viz:is([data-viz=ipdc],[data-viz=idct]) canvas{height:170px}:is(.viz,.ap-steps) .seg,.ap-switch{width:100%}:is(.viz,.ap-steps) .seg button,.ap-switch button{flex:1;padding:0 6px}}
+@media (scripting:none){.ap-view,.ap-bar,.ap-list,.ap-pixel,.ap-steps .seg{display:none}}
+@media print{.apart,.p-apart{display:none}}
+@media (max-width:480px){.viz:is([data-viz=ipdc],[data-viz=idct]) canvas{height:170px}:is(.viz,.ap-steps) .seg{width:100%}:is(.viz,.ap-steps) .seg button{flex:1;padding:0 6px}}
 @media (scripting:none){.viz{display:none}}
 @media print{.viz{display:none!important}}
+
+/* an exploded view inside its project, under both columns */
+.p-apart{grid-column:1/-1;min-width:0}
+.p-apart>.apart{border:0;background:none;padding-top:clamp(8px,1vw,16px)}
+
+.entry p+ul{margin-top:10px}
+
+.uart-hint{display:none;margin:0 0 8px;font-size:.9375rem;color:var(--ink-2)}
+@media (max-width:760px){.uart-hint{display:block}}
+
+/* ---------- Selected work (Home) ---------- */
+.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px clamp(32px,6vw,88px)}
+.work h3{margin:0 0 10px;font-size:var(--step-2);line-height:1.2;text-wrap:balance}
+.work p{max-width:58ch;color:var(--ink-2)}
+.work img{display:block;width:100%;height:auto;margin-bottom:20px}
+.work-side{display:grid;align-content:center}
+.work-side article{padding:clamp(24px,3vw,36px) 0;border-top:1px solid var(--line)}
+.work-side article:last-child{border-bottom:1px solid var(--line)}
+@media (max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
